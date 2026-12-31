@@ -44,7 +44,17 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 - [ ] Add step-by-step lessons for user-selected subjects.
 - [ ] Add quizzes, hints, homework practice and learner-controlled progress tracking.
 
-## Phase 5 — Tools and task automation
+## Phase 5 — India curriculum and government exam preparation
+- [ ] Define curriculum metadata for country, board, state, class, subject, medium and academic year.
+- [ ] Build a source catalogue beginning with NCERT and selected official state SCERT/board portals.
+- [ ] Add source attribution, publication dates, edition tracking and rights metadata.
+- [ ] Add subject/topic mapping for mathematics, physics, chemistry, biology, languages, social sciences and computer studies.
+- [ ] Add official exam profiles and syllabus mapping for selected government examinations.
+- [ ] Add original topic-wise practice questions, mock tests, answer explanations and revision plans.
+- [ ] Verify current exam notices, eligibility and dates against official authorities.
+- [ ] Add coverage indicators and clear handling for missing or unverified sources.
+
+## Phase 6 — Tools and task automation
 - [ ] Define a tool registry with schemas, permissions and risk levels.
 - [ ] Add a basic multi-step workflow engine.
 - [ ] Add allowlisted tools with narrow permissions.
@@ -52,21 +62,21 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 - [ ] Add task progress, failure reporting, cancellation and verification.
 - [ ] Require confirmation before external or sensitive actions.
 
-## Phase 6 — App and service integrations
+## Phase 7 — App and service integrations
 - [ ] Create a reusable integration adapter interface.
 - [ ] Prioritize integrations by user value and availability of official APIs.
 - [ ] Add browser and selected productivity integrations.
 - [ ] Document unsupported apps and platform restrictions.
 - [ ] Add a plugin/connector discovery and configuration approach.
 
-## Phase 7 — Windows and synchronization
+## Phase 8 — Windows and synchronization
 - [ ] Build Windows companion.
 - [ ] Benchmark optional local inference on the reference PC.
 - [ ] Design encrypted device pairing.
 - [ ] Add optional sync with explicit user control.
 - [ ] Add PC-assisted inference only when paired and enabled.
 
-## Phase 8 — Continuous improvement
+## Phase 9 — Continuous improvement
 - [ ] Collect opt-in diagnostics without secrets or private content.
 - [ ] Maintain a prioritized gap/bug backlog.
 - [ ] Add regression tests for every fixed issue.
