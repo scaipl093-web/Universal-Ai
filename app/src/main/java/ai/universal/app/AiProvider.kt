@@ -97,7 +97,7 @@ internal object AiProviderClient {
             }
             val content = JSONObject(response).getJSONArray("choices")
                 .getJSONObject(0).getJSONObject("message").optString("content")
-            content.takeIf { it.isNotBlank() } ?: "AI सेवा से खाली जवाब मिला।"
+            return content.takeIf { it.isNotBlank() } ?: "AI सेवा से खाली जवाब मिला।"
         } finally {
             connection.disconnect()
         }
