@@ -47,7 +47,17 @@ internal class AiProviderConfigStore(context: Context) {
         prefs.edit().putString("config", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
     }
 
-    fun clear() { prefs.edit().remove("config").apply() }
+    fun hasRemoteConsent(config: AiProviderConfig): Boolean =
+        prefs.getString("remote_consent", null) == consentIdentity(config)
+
+    fun grantRemoteConsent(config: AiProviderConfig) {
+        prefs.edit().putString("remote_consent", consentIdentity(config)).apply()
+    }
+
+    private fun consentIdentity(config: AiProviderConfig): String =
+        (config.endpoint.trim().trimEnd('/') + "|" + config.model.trim()).hashCode().toString()
+
+    fun clear() { prefs.edit().remove("config").remove("remote_consent").apply() }
 
     private fun secretKey(): SecretKey {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -64,9 +74,15 @@ internal class AiProviderConfigStore(context: Context) {
 
 internal object AiProviderClient {
     fun answer(config: AiProviderConfig, conversation: List<ChatMessage>): String {
-        require(config.endpoint.startsWith("https://")) { "केवल सुरक्षित HTTPS endpoint स्वीकार है" }
+        val parsed = URL(config.endpoint.trim())
+        require(parsed.protocol.equals("https", ignoreCase = true) && parsed.host.isNotBlank()) {
+            "केवल सही HTTPS endpoint स्वीकार है"
+        }
+        require(parsed.userInfo == null && parsed.query == null && parsed.ref == null) {
+            "Endpoint URL में username, password, query या fragment न रखें"
+        }
         require(config.model.isNotBlank() && config.apiKey.isNotBlank()) { "Model और API key भरें" }
-        val endpoint = config.endpoint.trimEnd('/')
+        val endpoint = config.endpoint.trim().trimEnd('/')
         val url = if (endpoint.endsWith("/chat/completions")) endpoint else "$endpoint/chat/completions"
         val messages = JSONArray()
         messages.put(JSONObject().put("role", "system").put(
@@ -80,6 +96,7 @@ internal object AiProviderClient {
         val body = JSONObject().put("model", config.model).put("messages", messages)
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
+            connection.instanceFollowRedirects = false
             connection.requestMethod = "POST"
             connection.connectTimeout = 15000
             connection.readTimeout = 60000
