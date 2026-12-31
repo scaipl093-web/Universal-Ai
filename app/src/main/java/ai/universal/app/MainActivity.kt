@@ -50,7 +50,8 @@ private fun UniversalAIHome() {
     val store = remember(context) { ConversationStore(context.applicationContext) }
     var input by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
-    var speechLanguage by remember { mutableStateOf("hi-IN") }\n    val spokenLanguageLabel = when (speechLanguage) { "gu-IN" -> "ગુજરાતી"; "en-IN" -> "English"; else -> "हिंदी" }
+    var speechLanguage by remember { mutableStateOf("hi-IN") }
+    val spokenLanguageLabel = when (speechLanguage) { "gu-IN" -> "ગુજરાતી"; "en-IN" -> "English"; else -> "हिंदी" }
     var pendingVoiceStart by remember { mutableStateOf(false) }
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(store.load()) } }
     LaunchedEffect(messages.size) { store.save(messages.toList()) }
@@ -86,7 +87,7 @@ private fun UniversalAIHome() {
                                     input.trim(),
                                     "[$spokenLanguageLabel] $spoken",
                                     "[हिंदी अनुवाद] $translated"
-                                ).filter { it.isNotEmpty() }.joinToString("\\n")
+                                ).filter { it.isNotEmpty() }.joinToString("\n")
                                 voiceStatus = "हिंदी अनुवाद पूरा हुआ"
                                 translator.close()
                             }
