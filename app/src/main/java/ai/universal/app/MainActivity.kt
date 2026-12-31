@@ -1,6 +1,7 @@
 package ai.universal.app
 
 import android.os.Bundle
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -25,8 +26,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-private data class ChatMessage(val text: String, val fromUser: Boolean)
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,20 +35,22 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun UniversalAIHome() {
+    val context = LocalContext.current
+    val store = remember(context) { ConversationStore(context.applicationContext) }
     var input by remember { mutableStateOf("") }
-    val messages = remember {
-        mutableStateListOf(
-            ChatMessage("नमस्ते! UniversalAI का शुरुआती इंटरफेस तैयार है। असली AI Engine अभी जोड़ा जाना बाकी है।", false)
-        )
-    }
+    val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(store.load()) } }
+    LaunchedEffect(messages.size) { store.save(messages.toList()) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Text("UniversalAI", style = MaterialTheme.typography.headlineMedium)
             Text("आपका All-in-One Personal AI Platform", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            Text("स्थिति: UI टेस्ट संस्करण • असली AI Engine अभी कनेक्ट नहीं है", style = MaterialTheme.typography.labelSmall)
-            Spacer(Modifier.height(12.dp))
+            Text("स्थिति: AI Engine कनेक्शन अगला विकास चरण है", style = MaterialTheme.typography.labelSmall)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Button(onClick = { messages.clear(); store.clear() }, enabled = messages.isNotEmpty()) { Text("Clear history") }
+            }
+            Spacer(Modifier.height(8.dp))
 
             LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(messages) { message ->
@@ -66,6 +67,11 @@ private fun UniversalAIHome() {
                 }
             }
 
+            if (messages.isEmpty()) {
+                Text("आपकी बातचीत इस डिवाइस पर सुरक्षित रूप से सेव होगी। अभी AI जवाब देने की सेवा कनेक्ट नहीं है।", style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(8.dp))
+            }
+
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
@@ -79,7 +85,6 @@ private fun UniversalAIHome() {
                     val question = input.trim()
                     if (question.isNotEmpty()) {
                         messages.add(ChatMessage(question, true))
-                        messages.add(ChatMessage("आपका संदेश दर्ज हुआ। असली AI Engine कनेक्ट होने के बाद ही इसका वास्तविक जवाब मिलेगा।", false))
                         input = ""
                     }
                 }) { Text("Send") }
