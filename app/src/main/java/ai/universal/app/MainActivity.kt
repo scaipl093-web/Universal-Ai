@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.google.mlkit.common.model.DownloadConditions
@@ -60,6 +61,7 @@ private fun UniversalAIHome() {
     var providerEndpoint by remember { mutableStateOf(providerConfig?.endpoint ?: "https://api.openai.com/v1") }
     var providerModel by remember { mutableStateOf(providerConfig?.model ?: "gpt-4.1-mini") }
     var providerKey by remember { mutableStateOf(providerConfig?.apiKey ?: "") }
+    var isSending by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
     var speechLanguage by remember { mutableStateOf("hi-IN") }
@@ -158,10 +160,10 @@ private fun UniversalAIHome() {
             title = { Text("AI Provider Settings") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("OpenAI-compatible HTTPS endpoint. API key सुरक्षित रूप से इस डिवाइस पर encrypted रहेगी.")
+                    Text("यह provider आपके सवाल और हाल की बातचीत प्राप्त करेगा। केवल भरोसेमंद HTTPS provider इस्तेमाल करें। API key इस डिवाइस पर encrypted रहेगी।")
                     OutlinedTextField(value = providerEndpoint, onValueChange = { providerEndpoint = it }, label = { Text("Endpoint URL") }, singleLine = true)
                     OutlinedTextField(value = providerModel, onValueChange = { providerModel = it }, label = { Text("Model name") }, singleLine = true)
-                    OutlinedTextField(value = providerKey, onValueChange = { providerKey = it }, label = { Text("API key") }, singleLine = true)
+                    OutlinedTextField(value = providerKey, onValueChange = { providerKey = it }, label = { Text("API key") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
                 }
             },
             confirmButton = {
@@ -264,6 +266,7 @@ private fun UniversalAIHome() {
                                 showProviderSettings = true
                             } else {
                                 voiceStatus = "AI जवाब तैयार कर रहा है…"
+                                isSending = true
                                 scope.launch {
                                     try {
                                         val reply = withContext(Dispatchers.IO) {
@@ -273,13 +276,15 @@ private fun UniversalAIHome() {
                                         voiceStatus = "AI जवाब मिल गया"
                                     } catch (error: Exception) {
                                         voiceStatus = error.message ?: "AI सेवा से कनेक्शन नहीं हो पाया"
+                                    } finally {
+                                        isSending = false
                                     }
                                 }
                             }
                         }
                     },
-                    enabled = input.isNotBlank()
-                ) { Text("Send") }
+                    enabled = input.isNotBlank() && !isSending
+                ) { Text(if (isSending) "जवाब आ रहा है…" else "Send") }
             }
         }
     }
