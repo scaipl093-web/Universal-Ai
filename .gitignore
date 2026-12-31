@@ -1,0 +1,32 @@
+# Gradle / Android
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+secrets/
+*.keystore
+*.jks
+
+# Python
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
+
+# Desktop build output
+dist/
+out/
+bin/
+obj/
+
+# OS files
+.DS_Store
+Thumbs.db
