@@ -13,6 +13,7 @@ The long-term objective is an extensible personal AI workspace, not unrestricted
 - **AI orchestration:** selects a model/provider based on user settings, task needs, availability and resource constraints.
 - **Model adapters:** common interface for local and remote model providers.
 - **Memory and knowledge:** user-approved preferences, conversation context and indexed user-provided documents, with inspect/edit/export/delete controls.
+- **Learning and tutor engine:** learner-selected goals, level-aware explanations, interactive lessons, practice questions, speaking exercises, corrections and progress summaries.
 - **Tool registry:** declares available tools, schemas, permissions, risk levels and supported platforms.
 - **Integration adapters:** connect to apps and services through official APIs, Android intents, supported notification actions, browser automation or other documented interfaces.
 - **Workflow engine:** plans multi-step tasks, executes permitted steps, tracks progress, handles failures and supports cancellation.
@@ -34,13 +35,25 @@ The long-term objective is an extensible personal AI workspace, not unrestricted
 10. Report completed, partially completed or failed steps honestly.
 11. Save only memory the user has permitted.
 
-## 4. Model provider interface
+## 4. Learning and tutor engine
+
+The tutor should adapt explanations to the learner's chosen subject and level. Initial learning experiences should include:
+- English speaking practice with conversational role-play.
+- Grammar, vocabulary, sentence formation and pronunciation feedback where speech services support it.
+- Reading comprehension, writing practice and translation exercises.
+- Step-by-step teaching for user-selected subjects.
+- Short quizzes, hints, worked examples and revision sessions.
+- Learner-controlled goals and progress summaries.
+
+The tutor must explain corrections kindly, distinguish verified facts from uncertain answers, and encourage practice rather than simply giving answers. Learning history and progress should be stored only with user control. It is an educational aid, not a substitute for a qualified teacher in every context.
+
+## 5. Model provider interface
 
 All model providers should implement a shared contract for availability, capability metadata, request execution, streaming where supported, cancellation and error reporting. Provider credentials must be stored outside source control using platform secure storage.
 
 Provider selection must be transparent. Local-only mode must not send prompts to a remote provider. Online providers may have their own usage limits, policies, costs and availability; UniversalAI cannot remove those external limitations.
 
-## 5. Tool and integration interface
+## 6. Tool and integration interface
 
 Each integration should declare:
 - Supported platform and app/service.
@@ -53,24 +66,24 @@ Each integration should declare:
 
 Prioritize official APIs and documented platform interfaces. Some apps expose no public API or block automation. Android sandboxing and accessibility policies also limit cross-app control. Do not promise that every app can be controlled or that private app data can be accessed.
 
-## 6. Workflow engine
+## 7. Workflow engine
 
 The workflow engine should break a user request into explicit steps, check prerequisites, execute only allowed tools, preserve task state, recover from recoverable failures and show a concise activity log. It must not silently perform high-impact actions. Sensitive actions require explicit user confirmation.
 
-## 7. Android constraints
+## 8. Android constraints
 
 Android background execution, notification access, microphone access, accessibility services and cross-app actions are restricted by OS permissions and device policies. The app must use documented APIs, explain permissions and provide a user-visible way to stop background services. It must not promise unrestricted control of other apps.
 
-## 8. Resource strategy
+## 9. Resource strategy
 
 The phone and reference PC are modest-resource devices. Start with a small application shell and provider abstraction. Add optional quantized local models only after measuring RAM, storage, latency, battery and thermal behavior. Heavy inference can optionally be delegated to an online provider or a paired PC when the user enables it.
 
-## 9. Iterative engineering loop
+## 10. Iterative engineering loop
 
 **Build → Test → Find Gaps → Improve → Build Next**
 
 Every module should have a small scope, documented acceptance criteria, automated tests where practical and target-device testing before release. Use user-reported failures and observed test results to prioritize improvements.
 
-## 10. Current implementation status
+## 11. Current implementation status
 
 This document describes the intended architecture. It is not evidence that these modules are already implemented. The repository currently contains planning documentation only.
