@@ -62,6 +62,8 @@ private fun UniversalAIHome() {
     var providerModel by remember { mutableStateOf(providerConfig?.model ?: "gpt-4.1-mini") }
     var providerKey by remember { mutableStateOf(providerConfig?.apiKey ?: "") }
     var isSending by remember { mutableStateOf(false) }
+    var showDataConsent by remember { mutableStateOf(false) }
+    var pendingQuestion by remember { mutableStateOf<String?>(null) }
     var input by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
     var speechLanguage by remember { mutableStateOf("hi-IN") }
@@ -152,6 +154,51 @@ private fun UniversalAIHome() {
             pendingVoiceStart = true
             micPermission.launch(Manifest.permission.RECORD_AUDIO)
         }
+    }
+
+    fun sendQuestion(question: String) {
+        val config = providerConfig ?: run {
+            voiceStatus = "पहले AI Settings में provider configure करें"
+            showProviderSettings = true
+            return
+        }
+        messages.add(ChatMessage(question, true))
+        scope.launch {
+            isSending = true
+            voiceStatus = "AI जवाब तैयार कर रहा है…"
+            try {
+                val reply = withContext(Dispatchers.IO) {
+                    AiProviderClient.answer(config, messages.toList())
+                }
+                messages.add(ChatMessage(reply, false))
+                voiceStatus = "AI जवाब मिल गया"
+            } catch (error: Exception) {
+                voiceStatus = error.message ?: "AI सेवा से कनेक्शन नहीं हो पाया"
+            } finally {
+                isSending = false
+            }
+        }
+    }
+
+    if (showDataConsent) {
+        AlertDialog(
+            onDismissRequest = { showDataConsent = false; pendingQuestion = null },
+            title = { Text("AI Provider को डेटा भेजने की अनुमति") },
+            text = { Text("आपका सवाल और हाल की बातचीत (अधिकतम 20 संदेश) चुने हुए AI Provider को HTTPS के माध्यम से भेजी जाएगी। Provider अपनी गोपनीयता नीति के अनुसार डेटा संसाधित कर सकता है। आगे बढ़ने पर ही डेटा भेजा जाएगा।") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val config = providerConfig
+                    if (config != null) providerStore.grantRemoteConsent(config)
+                    val question = pendingQuestion
+                    pendingQuestion = null
+                    showDataConsent = false
+                    if (question != null) sendQuestion(question)
+                }) { Text("अनुमति दें और भेजें") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDataConsent = false; pendingQuestion = null; voiceStatus = "डेटा साझा नहीं किया गया" }) { Text("अभी नहीं") }
+            }
+        )
     }
 
     if (showProviderSettings) {
@@ -258,28 +305,16 @@ private fun UniversalAIHome() {
                     onClick = {
                         val question = input.trim()
                         if (question.isNotEmpty()) {
-                            messages.add(ChatMessage(question, true))
                             input = ""
                             val config = providerConfig
                             if (config == null) {
                                 voiceStatus = "पहले AI Settings में provider configure करें"
                                 showProviderSettings = true
+                            } else if (providerStore.hasRemoteConsent(config)) {
+                                sendQuestion(question)
                             } else {
-                                voiceStatus = "AI जवाब तैयार कर रहा है…"
-                                isSending = true
-                                scope.launch {
-                                    try {
-                                        val reply = withContext(Dispatchers.IO) {
-                                            AiProviderClient.answer(config, messages.toList())
-                                        }
-                                        messages.add(ChatMessage(reply, false))
-                                        voiceStatus = "AI जवाब मिल गया"
-                                    } catch (error: Exception) {
-                                        voiceStatus = error.message ?: "AI सेवा से कनेक्शन नहीं हो पाया"
-                                    } finally {
-                                        isSending = false
-                                    }
-                                }
+                                pendingQuestion = question
+                                showDataConsent = true
                             }
                         }
                     },
