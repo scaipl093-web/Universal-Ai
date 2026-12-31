@@ -1,9 +1,14 @@
 package ai.universal.app
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.compose.ui.platform.LocalContext
+import android.speech.RecognizerIntent
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,7 +29,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,21 +45,73 @@ private fun UniversalAIHome() {
     val context = LocalContext.current
     val store = remember(context) { ConversationStore(context.applicationContext) }
     var input by remember { mutableStateOf("") }
+    var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
+    var pendingVoiceStart by remember { mutableStateOf(false) }
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(store.load()) } }
     LaunchedEffect(messages.size) { store.save(messages.toList()) }
+
+    val speechResult = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val spoken = result.data
+            ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            ?.firstOrNull()
+            ?.trim()
+        if (result.resultCode == android.app.Activity.RESULT_OK && !spoken.isNullOrEmpty()) {
+            input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
+            voiceStatus = "आवाज़ टेक्स्ट में बदल गई"
+        } else {
+            voiceStatus = "आवाज़ नहीं मिली या सुनना रद्द हुआ"
+        }
+    }
+
+    val micPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted && pendingVoiceStart) {
+            pendingVoiceStart = false
+            launchSpeechRecognition(
+                onLaunch = { speechResult.launch(it) },
+                onError = { voiceStatus = it }
+            )
+        } else {
+            pendingVoiceStart = false
+            voiceStatus = "माइक्रोफोन अनुमति नहीं मिली"
+        }
+    }
+
+    fun startVoiceInput() {
+        voiceStatus = "माइक्रोफोन अनुमति जाँची जा रही है…"
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            launchSpeechRecognition(
+                onLaunch = { speechResult.launch(it) },
+                onError = { voiceStatus = it }
+            )
+        } else {
+            pendingVoiceStart = true
+            micPermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Text("UniversalAI", style = MaterialTheme.typography.headlineMedium)
             Text("आपका All-in-One Personal AI Platform", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            Text("स्थिति: AI Engine कनेक्शन अगला विकास चरण है", style = MaterialTheme.typography.labelSmall)
+            Text("AI जवाब सेवा अभी कनेक्ट नहीं है", style = MaterialTheme.typography.labelSmall)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Button(onClick = { messages.clear(); store.clear() }, enabled = messages.isNotEmpty()) { Text("Clear history") }
+                Button(onClick = { messages.clear(); store.clear() }, enabled = messages.isNotEmpty()) {
+                    Text("Clear history")
+                }
             }
             Spacer(Modifier.height(8.dp))
 
-            LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 items(messages) { message ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -68,7 +127,7 @@ private fun UniversalAIHome() {
             }
 
             if (messages.isEmpty()) {
-                Text("आपकी बातचीत इस डिवाइस पर सुरक्षित रूप से सेव होगी। अभी AI जवाब देने की सेवा कनेक्ट नहीं है।", style = MaterialTheme.typography.bodyMedium)
+                Text("अपनी बात लिखें या माइक्रोफोन बटन दबाकर बोलें।", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
             }
 
@@ -76,19 +135,44 @@ private fun UniversalAIHome() {
                 value = input,
                 onValueChange = { input = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("अपना सवाल लिखें…") },
+                placeholder = { Text("अपना सवाल लिखें या बोलें…") },
                 maxLines = 4
             )
-            Spacer(Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Button(onClick = {
-                    val question = input.trim()
-                    if (question.isNotEmpty()) {
-                        messages.add(ChatMessage(question, true))
-                        input = ""
-                    }
-                }) { Text("Send") }
+            Spacer(Modifier.height(6.dp))
+            Text(voiceStatus, style = MaterialTheme.typography.labelSmall)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(onClick = { startVoiceInput() }) { Text("🎙 बोलें") }
+                Button(
+                    onClick = {
+                        val question = input.trim()
+                        if (question.isNotEmpty()) {
+                            messages.add(ChatMessage(question, true))
+                            input = ""
+                        }
+                    },
+                    enabled = input.isNotBlank()
+                ) { Text("Send") }
             }
         }
+    }
+}
+
+private fun launchSpeechRecognition(
+    onLaunch: (Intent) -> Unit,
+    onError: (String) -> Unit
+) {
+    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        putExtra(RecognizerIntent.EXTRA_PROMPT, "बोलना शुरू करें")
+        putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+    }
+    try {
+        onLaunch(intent)
+    } catch (_: Exception) {
+        onError("इस डिवाइस पर speech recognition सेवा उपलब्ध नहीं है")
     }
 }
