@@ -37,7 +37,14 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 - [ ] Add document and image understanding.
 - [ ] Add import/export and data deletion controls.
 
-## Phase 4 — Tools and task automation
+## Phase 4 — Learning and teacher mode
+- [ ] Add English speaking practice with guided conversations.
+- [ ] Add grammar, vocabulary, sentence building and reading exercises.
+- [ ] Add pronunciation feedback where supported speech capabilities permit it.
+- [ ] Add step-by-step lessons for user-selected subjects.
+- [ ] Add quizzes, hints, homework practice and learner-controlled progress tracking.
+
+## Phase 5 — Tools and task automation
 - [ ] Define a tool registry with schemas, permissions and risk levels.
 - [ ] Add a basic multi-step workflow engine.
 - [ ] Add allowlisted tools with narrow permissions.
@@ -45,21 +52,21 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 - [ ] Add task progress, failure reporting, cancellation and verification.
 - [ ] Require confirmation before external or sensitive actions.
 
-## Phase 5 — App and service integrations
+## Phase 6 — App and service integrations
 - [ ] Create a reusable integration adapter interface.
 - [ ] Prioritize integrations by user value and availability of official APIs.
 - [ ] Add browser and selected productivity integrations.
 - [ ] Document unsupported apps and platform restrictions.
 - [ ] Add a plugin/connector discovery and configuration approach.
 
-## Phase 6 — Windows and synchronization
+## Phase 7 — Windows and synchronization
 - [ ] Build Windows companion.
 - [ ] Benchmark optional local inference on the reference PC.
 - [ ] Design encrypted device pairing.
 - [ ] Add optional sync with explicit user control.
 - [ ] Add PC-assisted inference only when paired and enabled.
 
-## Phase 7 — Continuous improvement
+## Phase 8 — Continuous improvement
 - [ ] Collect opt-in diagnostics without secrets or private content.
 - [ ] Maintain a prioritized gap/bug backlog.
 - [ ] Add regression tests for every fixed issue.
