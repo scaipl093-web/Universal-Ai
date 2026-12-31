@@ -17,8 +17,10 @@ internal data class ChatMessage(val text: String, val fromUser: Boolean)
 internal class ConversationStore(context: Context) {
     private val preferences = context.getSharedPreferences("universal_ai_secure_history", Context.MODE_PRIVATE)
     private val alias = "universal_ai_conversation_key"
+    private var loadFailed = false
 
     fun load(): List<ChatMessage> {
+        loadFailed = false
         return try {
             val encoded = preferences.getString("messages", null) ?: return emptyList()
             val combined = Base64.decode(encoded, Base64.NO_WRAP)
@@ -33,11 +35,13 @@ internal class ConversationStore(context: Context) {
                 ChatMessage(item.getString("text"), item.getBoolean("fromUser"))
             }
         } catch (_: Exception) {
+            loadFailed = true
             emptyList()
         }
     }
 
     fun save(messages: List<ChatMessage>) {
+        if (loadFailed && preferences.contains("messages")) return
         val array = JSONArray()
         messages.forEach { message ->
             array.put(JSONObject().put("text", message.text).put("fromUser", message.fromUser))
@@ -50,6 +54,7 @@ internal class ConversationStore(context: Context) {
 
     fun clear() {
         preferences.edit().remove("messages").apply()
+        loadFailed = false
     }
 
     private fun getOrCreateKey(): SecretKey {
