@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun UniversalAIHome() {\n    val chatEngine = remember { ChatEngine() }
+private fun UniversalAIHome() {
     var input by remember { mutableStateOf("") }
     val messages = remember {
         mutableStateListOf(
