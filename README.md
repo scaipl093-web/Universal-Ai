@@ -4,7 +4,7 @@ UniversalAI is a modular personal AI platform planned for Android and Windows. I
 
 ## Vision
 
-Build one personal AI platform that can grow over time rather than a fixed chatbot. It should support conversation, research, voice, files, memory, model choice and task automation. New capabilities should be addable as independent modules without redesigning the whole application.
+Build one personal AI platform that can grow over time rather than a fixed chatbot. It should support conversation, research, voice, files, memory, model choice, task automation and interactive learning. New capabilities should be addable as independent modules without redesigning the whole application.
 
 UniversalAI aims to address practical limitations of single-model assistants through user-controlled memory, multiple model providers, local capabilities, verifiable task execution and integrations. It does not modify ChatGPT or remove restrictions imposed by other services or operating systems.
 
@@ -25,16 +25,18 @@ UniversalAI aims to address practical limitations of single-model assistants thr
 
 1. Conversational AI, reasoning support and Hindi/English interaction.
 2. Voice input, speech output and user-controlled listening.
-3. User-controlled long-term memory and searchable knowledge.
-4. Multiple online AI providers behind a common adapter interface.
-5. Optional local model support where device resources allow.
-6. Image, screen and document understanding through supported APIs.
-7. Research and browser-based workflows where permitted.
-8. Tool-based task execution and Android integrations.
-9. Windows desktop, file and productivity workflows.
-10. Plugin/connector architecture for adding supported third-party apps and services.
-11. Optional encrypted synchronization between the user's devices.
-12. Testing, task history, cancellation and safe recovery.
+3. English speaking coach, grammar and vocabulary tutor, pronunciation practice, reading, writing and interactive lessons.
+4. Teacher/tutor mode for explaining topics step by step, quizzes, homework help and progress tracking.
+5. User-controlled long-term memory and searchable knowledge.
+6. Multiple online AI providers behind a common adapter interface.
+7. Optional local model support where device resources allow.
+8. Image, screen and document understanding through supported APIs.
+9. Research and browser-based workflows where permitted.
+10. Tool-based task execution and Android integrations.
+11. Windows desktop, file and productivity workflows.
+12. Plugin/connector architecture for adding supported third-party apps and services.
+13. Optional encrypted synchronization between the user's devices.
+14. Testing, task history, cancellation and safe recovery.
 
 The goal is broad extensibility, not a claim that every app or every digital action can be controlled. Integrations depend on official APIs, platform permissions, service terms and device capabilities.
 
