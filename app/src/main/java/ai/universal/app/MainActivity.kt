@@ -39,7 +39,7 @@ private fun UniversalAIHome() {\n    val chatEngine = remember { ChatEngine() }
     var input by remember { mutableStateOf("") }
     val messages = remember {
         mutableStateListOf(
-            ChatMessage("नमस्ते! मैं UniversalAI हूँ। अभी शुरुआती ऑफलाइन मोड में अभिवादन और कुछ गणितीय सवाल हल कर सकता हूँ।", false)
+            ChatMessage("नमस्ते! UniversalAI का शुरुआती इंटरफेस तैयार है। असली AI Engine अभी जोड़ा जाना बाकी है।", false)
         )
     }
 
@@ -48,7 +48,7 @@ private fun UniversalAIHome() {\n    val chatEngine = remember { ChatEngine() }
             Text("UniversalAI", style = MaterialTheme.typography.headlineMedium)
             Text("आपका All-in-One Personal AI Platform", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            Text("स्थिति: शुरुआती ऑफलाइन मोड • पूर्ण AI सेवा अभी कनेक्ट नहीं है", style = MaterialTheme.typography.labelSmall)
+            Text("स्थिति: UI टेस्ट संस्करण • असली AI Engine अभी कनेक्ट नहीं है", style = MaterialTheme.typography.labelSmall)
             Spacer(Modifier.height(12.dp))
 
             LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -79,7 +79,7 @@ private fun UniversalAIHome() {\n    val chatEngine = remember { ChatEngine() }
                     val question = input.trim()
                     if (question.isNotEmpty()) {
                         messages.add(ChatMessage(question, true))
-                        messages.add(ChatMessage(chatEngine.reply(question), false))
+                        messages.add(ChatMessage("आपका संदेश दर्ज हुआ। असली AI Engine कनेक्ट होने के बाद ही इसका वास्तविक जवाब मिलेगा।", false))
                         input = ""
                     }
                 }) { Text("Send") }
