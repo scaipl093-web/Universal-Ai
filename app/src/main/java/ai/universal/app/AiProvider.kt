@@ -24,15 +24,17 @@ internal class AiProviderConfigStore(context: Context) {
     private val prefs = context.getSharedPreferences("universal_ai_provider", Context.MODE_PRIVATE)
     private val alias = "universal_ai_provider_key"
 
-    fun load(): AiProviderConfig? = try {
-        val encoded = prefs.getString("config", null) ?: return null
-        val bytes = Base64.decode(encoded, Base64.NO_WRAP)
-        require(bytes.size > 12)
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
-        val json = JSONObject(String(cipher.doFinal(bytes.copyOfRange(12, bytes.size)), Charsets.UTF_8))
-        AiProviderConfig(json.getString("endpoint"), json.getString("model"), json.getString("apiKey"))
-    } catch (_: Exception) { null }
+    fun load(): AiProviderConfig? {
+        return try {
+            val encoded = prefs.getString("config", null) ?: return null
+            val bytes = Base64.decode(encoded, Base64.NO_WRAP)
+            require(bytes.size > 12)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
+            val json = JSONObject(String(cipher.doFinal(bytes.copyOfRange(12, bytes.size)), Charsets.UTF_8))
+            AiProviderConfig(json.getString("endpoint"), json.getString("model"), json.getString("apiKey"))
+        } catch (_: Exception) { null }
+    }
 
     fun save(config: AiProviderConfig) {
         val json = JSONObject()
