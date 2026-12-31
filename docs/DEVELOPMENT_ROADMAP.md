@@ -11,7 +11,7 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 ## Phase 0 — Foundation
 - [x] Create a dedicated repository.
 - [x] Add project overview and engineering documents.
-- [ ] Add Android project skeleton and CI build.
+- [x] Add Android project skeleton and CI build configuration (build verification pending).
 - [ ] Confirm minimum Android version and app identity.
 - [ ] Establish coding, versioning and release rules.
 
