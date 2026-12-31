@@ -20,14 +20,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -48,6 +53,13 @@ class MainActivity : ComponentActivity() {
 private fun UniversalAIHome() {
     val context = LocalContext.current
     val store = remember(context) { ConversationStore(context.applicationContext) }
+    val providerStore = remember(context) { AiProviderConfigStore(context.applicationContext) }
+    val scope = rememberCoroutineScope()
+    var providerConfig by remember { mutableStateOf(providerStore.load()) }
+    var showProviderSettings by remember { mutableStateOf(false) }
+    var providerEndpoint by remember { mutableStateOf(providerConfig?.endpoint ?: "https://api.openai.com/v1") }
+    var providerModel by remember { mutableStateOf(providerConfig?.model ?: "gpt-4.1-mini") }
+    var providerKey by remember { mutableStateOf(providerConfig?.apiKey ?: "") }
     var input by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
     var speechLanguage by remember { mutableStateOf("hi-IN") }
@@ -140,12 +152,55 @@ private fun UniversalAIHome() {
         }
     }
 
+    if (showProviderSettings) {
+        AlertDialog(
+            onDismissRequest = { showProviderSettings = false },
+            title = { Text("AI Provider Settings") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("OpenAI-compatible HTTPS endpoint. API key सुरक्षित रूप से इस डिवाइस पर encrypted रहेगी.")
+                    OutlinedTextField(value = providerEndpoint, onValueChange = { providerEndpoint = it }, label = { Text("Endpoint URL") }, singleLine = true)
+                    OutlinedTextField(value = providerModel, onValueChange = { providerModel = it }, label = { Text("Model name") }, singleLine = true)
+                    OutlinedTextField(value = providerKey, onValueChange = { providerKey = it }, label = { Text("API key") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val config = AiProviderConfig(providerEndpoint.trim(), providerModel.trim(), providerKey.trim())
+                    if (config.endpoint.startsWith("https://") && config.model.isNotBlank() && config.apiKey.isNotBlank()) {
+                        providerStore.save(config)
+                        providerConfig = config
+                        showProviderSettings = false
+                        voiceStatus = "AI provider settings सुरक्षित रूप से सेव हुईं"
+                    } else {
+                        voiceStatus = "HTTPS endpoint, model और API key भरना जरूरी है"
+                    }
+                }) { Text("Save securely") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        providerStore.clear()
+                        providerConfig = null
+                        providerKey = ""
+                        showProviderSettings = false
+                        voiceStatus = "AI provider configuration हटाई गई"
+                    }) { Text("Remove") }
+                    TextButton(onClick = { showProviderSettings = false }) { Text("Cancel") }
+                }
+            }
+        )
+    }
+
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Text("UniversalAI", style = MaterialTheme.typography.headlineMedium)
             Text("आपका All-in-One Personal AI Platform", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            Text("AI जवाब सेवा अभी कनेक्ट नहीं है", style = MaterialTheme.typography.labelSmall)
+            Text(if (providerConfig == null) "AI मॉडल कनेक्ट नहीं है — Settings में provider जोड़ें" else "AI provider कॉन्फ़िगर है", style = MaterialTheme.typography.labelSmall)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { showProviderSettings = true }) { Text("⚙ AI Settings") }
+            }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Button(onClick = { messages.clear(); store.clear() }, enabled = messages.isNotEmpty()) {
                     Text("Clear history")
@@ -203,6 +258,24 @@ private fun UniversalAIHome() {
                         if (question.isNotEmpty()) {
                             messages.add(ChatMessage(question, true))
                             input = ""
+                            val config = providerConfig
+                            if (config == null) {
+                                voiceStatus = "पहले AI Settings में provider configure करें"
+                                showProviderSettings = true
+                            } else {
+                                voiceStatus = "AI जवाब तैयार कर रहा है…"
+                                scope.launch {
+                                    try {
+                                        val reply = withContext(Dispatchers.IO) {
+                                            AiProviderClient.answer(config, messages.toList())
+                                        }
+                                        messages.add(ChatMessage(reply, false))
+                                        voiceStatus = "AI जवाब मिल गया"
+                                    } catch (error: Exception) {
+                                        voiceStatus = error.message ?: "AI सेवा से कनेक्शन नहीं हो पाया"
+                                    }
+                                }
+                            }
                         }
                     },
                     enabled = input.isNotBlank()
