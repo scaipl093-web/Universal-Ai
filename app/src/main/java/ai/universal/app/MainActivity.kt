@@ -46,6 +46,7 @@ private fun UniversalAIHome() {
     val store = remember(context) { ConversationStore(context.applicationContext) }
     var input by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
+    var speechLanguage by remember { mutableStateOf("hi-IN") }
     var pendingVoiceStart by remember { mutableStateOf(false) }
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(store.load()) } }
     LaunchedEffect(messages.size) { store.save(messages.toList()) }
@@ -72,7 +73,8 @@ private fun UniversalAIHome() {
             pendingVoiceStart = false
             launchSpeechRecognition(
                 onLaunch = { speechResult.launch(it) },
-                onError = { voiceStatus = it }
+                onError = { voiceStatus = it },
+                languageTag = speechLanguage
             )
         } else {
             pendingVoiceStart = false
@@ -87,7 +89,8 @@ private fun UniversalAIHome() {
         ) {
             launchSpeechRecognition(
                 onLaunch = { speechResult.launch(it) },
-                onError = { voiceStatus = it }
+                onError = { voiceStatus = it },
+                languageTag = speechLanguage
             )
         } else {
             pendingVoiceStart = true
@@ -139,6 +142,12 @@ private fun UniversalAIHome() {
                 maxLines = 4
             )
             Spacer(Modifier.height(6.dp))
+            Text("बोली पहचानने की भाषा चुनें", style = MaterialTheme.typography.labelSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(onClick = { speechLanguage = "hi-IN" }) { Text(if (speechLanguage == "hi-IN") "✓ हिंदी" else "हिंदी") }
+                Button(onClick = { speechLanguage = "gu-IN" }) { Text(if (speechLanguage == "gu-IN") "✓ ગુજરાતી" else "ગુજરાતી") }
+                Button(onClick = { speechLanguage = "en-IN" }) { Text(if (speechLanguage == "en-IN") "✓ English" else "English") }
+            }
             Text(voiceStatus, style = MaterialTheme.typography.labelSmall)
             Spacer(Modifier.height(6.dp))
             Row(
@@ -163,12 +172,14 @@ private fun UniversalAIHome() {
 
 private fun launchSpeechRecognition(
     onLaunch: (Intent) -> Unit,
-    onError: (String) -> Unit
+    onError: (String) -> Unit,
+    languageTag: String
 ) {
     val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         putExtra(RecognizerIntent.EXTRA_PROMPT, "बोलना शुरू करें")
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
     }
     try {
         onLaunch(intent)
