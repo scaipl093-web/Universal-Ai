@@ -26,19 +26,27 @@ UniversalAI aims to address practical limitations of single-model assistants thr
 1. Conversational AI, reasoning support and Hindi/English interaction.
 2. Voice input, speech output and user-controlled listening.
 3. English speaking coach, grammar and vocabulary tutor, pronunciation practice, reading, writing and interactive lessons.
-4. Teacher/tutor mode for explaining topics step by step, quizzes, homework help and progress tracking.
-5. User-controlled long-term memory and searchable knowledge.
-6. Multiple online AI providers behind a common adapter interface.
-7. Optional local model support where device resources allow.
-8. Image, screen and document understanding through supported APIs.
-9. Research and browser-based workflows where permitted.
-10. Tool-based task execution and Android integrations.
-11. Windows desktop, file and productivity workflows.
-12. Plugin/connector architecture for adding supported third-party apps and services.
-13. Optional encrypted synchronization between the user's devices.
-14. Testing, task history, cancellation and safe recovery.
+4. All-subject tutor: mathematics, science (physics, chemistry, biology), languages, social sciences, computer studies and other learner-selected subjects.
+5. India-wide curriculum support: configurable class, board, state, medium and syllabus profiles, including national and state-board learning paths.
+6. Government exam preparation: configurable exam profiles, official syllabus mapping, study plans, practice questions, mock tests, explanations and progress tracking.
+7. User-controlled long-term memory and searchable knowledge.
+8. Multiple online AI providers behind a common adapter interface.
+9. Optional local model support where device resources allow.
+10. Image, screen and document understanding through supported APIs.
+11. Research and browser-based workflows where permitted.
+12. Tool-based task execution and Android integrations.
+13. Windows desktop, file and productivity workflows.
+14. Plugin/connector architecture for adding supported third-party apps and services.
+15. Optional encrypted synchronization between the user's devices.
+16. Testing, task history, cancellation and safe recovery.
 
-The goal is broad extensibility, not a claim that every app or every digital action can be controlled. Integrations depend on official APIs, platform permissions, service terms and device capabilities.
+## India learning and exam preparation
+
+The planned education knowledge layer should organize content by subject, grade/class, board, state, language/medium, academic year and exam. It should prioritize official and legally reusable sources such as NCERT, state SCERT/education-board publications, NIOS, official board syllabi, and official government recruitment/exam notifications and syllabi. Where available, it may index official sample papers, previous-year papers and openly licensed learning materials.
+
+It should explain answers step by step, show working for mathematics, identify the relevant topic and syllabus, create practice sets and revision plans, and distinguish sourced facts from generated explanations. Exam dates, eligibility, syllabus and pattern are changeable and must be checked against current official notices.
+
+UniversalAI must not claim to contain every book or every question in India. Copyrighted textbooks and paid question banks may not be copied or redistributed without permission. The platform can link to lawful sources, index user-provided files where permitted, and generate original explanations and practice questions.
 
 ## Development method
 
@@ -50,7 +58,7 @@ Start with a small, reliable Android foundation. Add one capability at a time, t
 
 ## Development status
 
-This repository currently contains the initial project documentation and planning files. No production AI model, backend, Android APK or automation capability is implemented yet. Planned features must not be described as available until code is implemented and tested.
+This repository currently contains the initial project documentation and planning files. No production AI model, backend, Android APK, curriculum database or exam-preparation capability is implemented yet. Planned features must not be described as available until code is implemented and tested.
 
 ## Documentation
 
