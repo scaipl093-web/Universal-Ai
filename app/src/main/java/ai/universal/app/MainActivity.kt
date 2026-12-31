@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -66,6 +68,18 @@ private fun UniversalAIHome() {
     var pendingQuestion by remember { mutableStateOf<String?>(null) }
     var input by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
+    var ttsReady by remember { mutableStateOf(false) }
+    val textToSpeech = remember(context) {
+        TextToSpeech(context.applicationContext) { status ->
+            ttsReady = status == TextToSpeech.SUCCESS
+        }
+    }
+    DisposableEffect(textToSpeech) {
+        onDispose {
+            textToSpeech.stop()
+            textToSpeech.shutdown()
+        }
+    }
     var speechLanguage by remember { mutableStateOf("hi-IN") }
     val spokenLanguageLabel = when (speechLanguage) { "gu-IN" -> "ગુજરાતી"; "en-IN" -> "English"; else -> "हिंदी" }
     var pendingVoiceStart by remember { mutableStateOf(false) }
@@ -301,6 +315,19 @@ private fun UniversalAIHome() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(onClick = { startVoiceInput() }) { Text("🎙 बोलें") }
+                Button(
+                    onClick = {
+                        val latestReply = messages.lastOrNull { !it.fromUser }?.text
+                        if (latestReply != null && ttsReady) {
+                            textToSpeech.language = Locale.forLanguageTag("hi-IN")
+                            textToSpeech.speak(latestReply, TextToSpeech.QUEUE_FLUSH, null, "universal_ai_latest_reply")
+                            voiceStatus = "AI जवाब आवाज़ में सुनाया जा रहा है"
+                        } else {
+                            voiceStatus = if (latestReply == null) "पहले AI का जवाब आने दें" else "इस डिवाइस पर Text-to-Speech उपलब्ध नहीं है"
+                        }
+                    },
+                    enabled = ttsReady && messages.any { !it.fromUser }
+                ) { Text("🔊 जवाब सुनें") }
                 Button(
                     onClick = {
                         val question = input.trim()
