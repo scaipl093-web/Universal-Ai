@@ -1,5 +1,11 @@
 # UniversalAI Development Roadmap
 
+## Product direction
+
+UniversalAI is one conversational assistant. The main chat must understand natural-language questions, preserve follow-up context, return real model-backed answers and invoke permitted tools when needed. A UI-only chat screen is not an MVP.
+
+The detailed product definition is in [Master Product Specification](MASTER_PRODUCT_SPEC.md), the shared request contract is in [Conversation API](CONVERSATION_API.md), and provider security/routing requirements are in [Provider Gateway Specification](PROVIDER_GATEWAY_SPEC.md).
+
 ## Development philosophy
 
 Work in short, testable increments:
@@ -16,16 +22,19 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 - [ ] Establish coding, versioning and release rules.
 
 ## Phase 1 — Android MVP
-- [ ] Build and install a minimal Android APK.
+- [x] Build and install a minimal Android APK (starter shell only; not a usable AI assistant).
 - [ ] Add Hindi/English chat interface.
-- [ ] Add local conversation history.
+- [x] Add encrypted local conversation storage (restart/process-death and recovery tests still required).
 - [ ] Add voice input and text-to-speech.
 - [ ] Add clear offline/online status.
 - [ ] Test startup, permissions, basic accessibility and low-resource behavior.
 
 ## Phase 2 — Hybrid AI
-- [ ] Define a provider interface.
-- [ ] Add one configurable online provider.
+- [x] Define the versioned conversational API contract (specification only; implementation pending).
+- [x] Define provider adapter, consent, routing, security and reliability requirements (specification only; implementation pending).
+- [ ] Implement the provider interface and orchestration code.
+- [ ] Select a provider with the user and implement secure credential configuration.
+- [ ] Add one real online provider and verify an end-to-end response.
 - [ ] Add safe error handling, timeouts and request cancellation.
 - [ ] Add optional local model adapter after device benchmarking.
 - [ ] Allow user to choose local, online or automatic routing.
@@ -82,6 +91,15 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 - [ ] Add regression tests for every fixed issue.
 - [ ] Evaluate new models and integrations behind compatibility checks.
 - [ ] Require review and tests before self-generated code changes are applied.
+
+## Current status (2027-01-01)
+
+- GitHub repository contains the Android starter UI and encrypted local conversation storage.
+- GitHub Actions Android Debug Build #12 completed successfully and produced an APK artifact.
+- The current Send action stores a user message; it does not call a real model or generate an AI response.
+- Master product, Conversation API and Provider Gateway specifications have been added. These are planning/contracts, not implemented runtime features.
+- The earlier local backend and Windows source still need to be recovered and inspected before rebuilding those components.
+- The next implementation gate is secure provider selection/configuration followed by one real end-to-end conversational response. Do not publish another UI-only APK as a feature release.
 
 ## Release gates
 
