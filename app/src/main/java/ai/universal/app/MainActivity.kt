@@ -319,9 +319,30 @@ private fun UniversalAIHome() {
                     onClick = {
                         val latestReply = messages.lastOrNull { !it.fromUser }?.text
                         if (latestReply != null && ttsReady) {
-                            textToSpeech.language = Locale.forLanguageTag("hi-IN")
-                            textToSpeech.speak(latestReply, TextToSpeech.QUEUE_FLUSH, null, "universal_ai_latest_reply")
-                            voiceStatus = "AI जवाब आवाज़ में सुनाया जा रहा है"
+                            val locale = Locale.forLanguageTag(speechLanguage)
+                            val languageResult = textToSpeech.setLanguage(locale)
+                            if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
+                                languageResult == TextToSpeech.LANG_NOT_SUPPORTED
+                            ) {
+                                voiceStatus = "चुनी हुई भाषा की आवाज़ इस डिवाइस पर उपलब्ध नहीं है"
+                            } else {
+                                val speakResult = textToSpeech.speak(
+                                    latestReply,
+                                    TextToSpeech.QUEUE_FLUSH,
+                                    null,
+                                    "universal_ai_latest_reply"
+                                )
+                                val languageName = when (speechLanguage) {
+                                    "gu-IN" -> "ગુજરાતી"
+                                    "en-IN" -> "English"
+                                    else -> "हिंदी"
+                                }
+                                voiceStatus = if (speakResult == TextToSpeech.ERROR) {
+                                    "आवाज़ शुरू नहीं हो सकी — Text-to-Speech सेटिंग जाँचें"
+                                } else {
+                                    "AI जवाब " + languageName + " में सुनाया जा रहा है"
+                                }
+                            }
                         } else {
                             voiceStatus = if (latestReply == null) "पहले AI का जवाब आने दें" else "इस डिवाइस पर Text-to-Speech उपलब्ध नहीं है"
                         }
