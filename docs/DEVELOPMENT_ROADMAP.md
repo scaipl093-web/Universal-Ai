@@ -1,5 +1,13 @@
 # UniversalAI Development Roadmap
 
+## Development philosophy
+
+Work in short, testable increments:
+
+**Build → Test → Find Gaps → Improve → Build Next**
+
+Do not attempt to implement every feature at once. Prioritize a reliable foundation, test on target devices, record real limitations and add capabilities based on observed needs.
+
 ## Phase 0 — Foundation
 - [x] Create a dedicated repository.
 - [x] Add project overview and engineering documents.
@@ -13,30 +21,51 @@
 - [ ] Add local conversation history.
 - [ ] Add voice input and text-to-speech.
 - [ ] Add clear offline/online status.
+- [ ] Test startup, permissions, basic accessibility and low-resource behavior.
 
 ## Phase 2 — Hybrid AI
-- [ ] Define provider interface.
+- [ ] Define a provider interface.
 - [ ] Add one configurable online provider.
-- [ ] Add safe error handling and request cancellation.
+- [ ] Add safe error handling, timeouts and request cancellation.
 - [ ] Add optional local model adapter after device benchmarking.
 - [ ] Allow user to choose local, online or automatic routing.
+- [ ] Verify that local-only mode never sends prompts remotely.
 
-## Phase 3 — Memory and files
-- [ ] Add user-controlled memory.
+## Phase 3 — Memory and knowledge
+- [ ] Add user-controlled memory with inspect/edit/delete controls.
+- [ ] Add local searchable conversation history.
 - [ ] Add document and image understanding.
 - [ ] Add import/export and data deletion controls.
 
-## Phase 4 — Tools and automation
+## Phase 4 — Tools and task automation
+- [ ] Define a tool registry with schemas, permissions and risk levels.
+- [ ] Add a basic multi-step workflow engine.
 - [ ] Add allowlisted tools with narrow permissions.
 - [ ] Add Android intents and supported integrations.
-- [ ] Add confirmation before external or sensitive actions.
-- [ ] Add task history and undo/cancel where possible.
+- [ ] Add task progress, failure reporting, cancellation and verification.
+- [ ] Require confirmation before external or sensitive actions.
 
-## Phase 5 — Windows and synchronization
+## Phase 5 — App and service integrations
+- [ ] Create a reusable integration adapter interface.
+- [ ] Prioritize integrations by user value and availability of official APIs.
+- [ ] Add browser and selected productivity integrations.
+- [ ] Document unsupported apps and platform restrictions.
+- [ ] Add a plugin/connector discovery and configuration approach.
+
+## Phase 6 — Windows and synchronization
 - [ ] Build Windows companion.
+- [ ] Benchmark optional local inference on the reference PC.
 - [ ] Design encrypted device pairing.
 - [ ] Add optional sync with explicit user control.
+- [ ] Add PC-assisted inference only when paired and enabled.
+
+## Phase 7 — Continuous improvement
+- [ ] Collect opt-in diagnostics without secrets or private content.
+- [ ] Maintain a prioritized gap/bug backlog.
+- [ ] Add regression tests for every fixed issue.
+- [ ] Evaluate new models and integrations behind compatibility checks.
+- [ ] Require review and tests before self-generated code changes are applied.
 
 ## Release gates
 
-A feature is not considered complete until it builds, passes its tests, is tested on target hardware where applicable, and its limitations are documented. Never claim an APK is ready until a successful build artifact has been verified.
+A feature is not complete until it builds, passes its tests, is tested on target hardware where applicable, and its limitations are documented. Never claim an APK is ready until a successful build artifact has been verified.
