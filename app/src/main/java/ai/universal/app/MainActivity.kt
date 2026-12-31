@@ -35,11 +35,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun UniversalAIHome() {
+private fun UniversalAIHome() {\n    val chatEngine = remember { ChatEngine() }
     var input by remember { mutableStateOf("") }
     val messages = remember {
         mutableStateListOf(
-            ChatMessage("नमस्ते! मैं UniversalAI हूँ। अभी यह शुरुआती ऐप ढाँचा है। AI कनेक्शन अगली विकास अवस्था में जोड़ा जाएगा।", false)
+            ChatMessage("नमस्ते! मैं UniversalAI हूँ। अभी शुरुआती ऑफलाइन मोड में अभिवादन और कुछ गणितीय सवाल हल कर सकता हूँ।", false)
         )
     }
 
@@ -48,7 +48,7 @@ private fun UniversalAIHome() {
             Text("UniversalAI", style = MaterialTheme.typography.headlineMedium)
             Text("आपका All-in-One Personal AI Platform", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            Text("स्थिति: प्रारंभिक Android UI • AI सेवा अभी कनेक्ट नहीं है", style = MaterialTheme.typography.labelSmall)
+            Text("स्थिति: शुरुआती ऑफलाइन मोड • पूर्ण AI सेवा अभी कनेक्ट नहीं है", style = MaterialTheme.typography.labelSmall)
             Spacer(Modifier.height(12.dp))
 
             LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -79,7 +79,7 @@ private fun UniversalAIHome() {
                     val question = input.trim()
                     if (question.isNotEmpty()) {
                         messages.add(ChatMessage(question, true))
-                        messages.add(ChatMessage("यह UI परीक्षण संदेश है। वास्तविक AI उत्तर देने के लिए सुरक्षित AI provider connection अभी बनाना बाकी है।", false))
+                        messages.add(ChatMessage(chatEngine.reply(question), false))
                         input = ""
                     }
                 }) { Text("Send") }
