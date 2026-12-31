@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -69,12 +70,19 @@ private fun UniversalAIHome() {
     var input by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
     var ttsReady by remember { mutableStateOf(false) }
+    var isSpeaking by remember { mutableStateOf(false) }
     val textToSpeech = remember(context) {
         TextToSpeech(context.applicationContext) { status ->
             ttsReady = status == TextToSpeech.SUCCESS
         }
     }
     DisposableEffect(textToSpeech) {
+        textToSpeech.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) { isSpeaking = true }
+            override fun onDone(utteranceId: String?) { isSpeaking = false }
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) { isSpeaking = false }
+        })
         onDispose {
             textToSpeech.stop()
             textToSpeech.shutdown()
@@ -349,6 +357,14 @@ private fun UniversalAIHome() {
                     },
                     enabled = ttsReady && messages.any { !it.fromUser }
                 ) { Text("🔊 जवाब सुनें") }
+                Button(
+                    onClick = {
+                        textToSpeech.stop()
+                        isSpeaking = false
+                        voiceStatus = "आवाज़ रोक दी गई"
+                    },
+                    enabled = isSpeaking
+                ) { Text("⏹ रोकें") }
                 Button(
                     onClick = {
                         val question = input.trim()
