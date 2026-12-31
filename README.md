@@ -58,7 +58,7 @@ Start with a small, reliable Android foundation. Add one capability at a time, t
 
 ## Development status
 
-This repository currently contains the initial project documentation and planning files. No production AI model, backend, Android APK, curriculum database or exam-preparation capability is implemented yet. Planned features must not be described as available until code is implemented and tested.
+This repository contains the Android starter project, its CI build workflow and project documentation. A starter Debug APK has been built successfully, but the Android UI is not a production AI assistant and no real model is connected here. Earlier local UniversalAI work included a mock backend, Windows WPF/Bridge components, encrypted-storage and provider-gateway foundations, and reported tests; those source files are not yet present in this repository and their historical test results must be re-verified after source recovery. See [Existing Work Reconciliation](docs/EXISTING_WORK_RECONCILIATION.md). Planned features must not be described as available until code is integrated and tested.
 
 ## Documentation
 
@@ -66,7 +66,7 @@ This repository currently contains the initial project documentation and plannin
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Hardware report](docs/HARDWARE_REPORT.md)
 - [Security policy](docs/SECURITY_POLICY.md)
-- [Test plan](docs/TEST_PLAN.md)
+- [Test plan](docs/TEST_PLAN.md)\n- [Existing work reconciliation](docs/EXISTING_WORK_RECONCILIATION.md)
 
 ## First implementation milestone
 
