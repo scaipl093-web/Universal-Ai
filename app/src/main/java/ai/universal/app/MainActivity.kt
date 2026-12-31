@@ -32,6 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.google.mlkit.nl.translate.DownloadConditions
+import com.google.mlkit.nl.translate.TranslateLanguage
+import com.google.mlkit.nl.translate.Translation
+import com.google.mlkit.nl.translate.TranslatorOptions
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,7 +50,7 @@ private fun UniversalAIHome() {
     val store = remember(context) { ConversationStore(context.applicationContext) }
     var input by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
-    var speechLanguage by remember { mutableStateOf("hi-IN") }
+    var speechLanguage by remember { mutableStateOf("hi-IN") }\n    val spokenLanguageLabel = when (speechLanguage) { "gu-IN" -> "ગુજરાતી"; "en-IN" -> "English"; else -> "हिंदी" }
     var pendingVoiceStart by remember { mutableStateOf(false) }
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(store.load()) } }
     LaunchedEffect(messages.size) { store.save(messages.toList()) }
@@ -59,8 +63,45 @@ private fun UniversalAIHome() {
             ?.firstOrNull()
             ?.trim()
         if (result.resultCode == android.app.Activity.RESULT_OK && !spoken.isNullOrEmpty()) {
-            input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
-            voiceStatus = "आवाज़ टेक्स्ट में बदल गई"
+            val sourceLanguage = when (speechLanguage) {
+                "gu-IN" -> TranslateLanguage.GUJARATI
+                "en-IN" -> TranslateLanguage.ENGLISH
+                else -> TranslateLanguage.HINDI
+            }
+            if (sourceLanguage == TranslateLanguage.HINDI) {
+                input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
+                voiceStatus = "हिंदी आवाज़ टेक्स्ट में बदल गई"
+            } else {
+                val options = TranslatorOptions.Builder()
+                    .setSourceLanguage(sourceLanguage)
+                    .setTargetLanguage(TranslateLanguage.HINDI)
+                    .build()
+                val translator = Translation.getClient(options)
+                voiceStatus = "टेक्स्ट मिला — हिंदी अनुवाद मॉडल तैयार हो रहा है…"
+                translator.downloadModelIfNeeded(DownloadConditions.Builder().build())
+                    .addOnSuccessListener {
+                        translator.translate(spoken)
+                            .addOnSuccessListener { translated ->
+                                input = listOf(
+                                    input.trim(),
+                                    "[$spokenLanguageLabel] $spoken",
+                                    "[हिंदी अनुवाद] $translated"
+                                ).filter { it.isNotEmpty() }.joinToString("\\n")
+                                voiceStatus = "हिंदी अनुवाद पूरा हुआ"
+                                translator.close()
+                            }
+                            .addOnFailureListener {
+                                input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
+                                voiceStatus = "अनुवाद विफल — मूल टेक्स्ट रखा गया"
+                                translator.close()
+                            }
+                    }
+                    .addOnFailureListener {
+                        input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
+                        voiceStatus = "अनुवाद मॉडल डाउनलोड नहीं हुआ — मूल टेक्स्ट रखा गया"
+                        translator.close()
+                    }
+            }
         } else {
             voiceStatus = "आवाज़ नहीं मिली या सुनना रद्द हुआ"
         }
