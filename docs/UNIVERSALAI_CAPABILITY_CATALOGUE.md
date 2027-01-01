@@ -77,6 +77,16 @@ No assistant can perform literally every task. Capabilities depend on model qual
 - Step-by-step task plans with progress, cancellation, retries and recovery.
 - Limit tool permissions by scope and risk; high-impact actions require fresh confirmation.
 
+### 12. Natural-language Software Factory
+- Build desktop, Android and web software from plain-language requirements.
+- Turn a user's workflow into requirements, screens, data models, source code and tests.
+- Create Excel/report analyzers, dashboards, office utilities and custom business apps.
+- Generate source projects and, where supported, real APK/EXE/web build artifacts.
+- Inspect existing projects, propose feature fixes and produce reviewable patches.
+- Use isolated workspaces, reproducible build steps, test logs, artifact checksums and version history.
+- Ask before overwriting existing files, installing dependencies, using paid services, signing, publishing or deploying.
+- Never claim a build or feature succeeded without a verified artifact and test result.
+
 ### 11. Security, privacy and reliability
 - Encrypted credential storage and secret redaction.
 - Permission prompts tied to the feature that needs access.
