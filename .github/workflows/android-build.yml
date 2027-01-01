@@ -27,9 +27,25 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
-      - name: Upload debug APK
+      - name: Generate APK checksum and build metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          sha256sum "$APK" > app/build/outputs/apk/debug/app-debug.apk.sha256
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "run_number=${GITHUB_RUN_NUMBER}"
+            echo "apk_sha256=$(sha256sum "$APK" | awk '{print $1}')"
+          } > app/build/outputs/apk/debug/build-info.txt
+      - name: Upload verified build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: UniversalAI-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/app-debug.apk.sha256
+            app/build/outputs/apk/debug/build-info.txt
           if-no-files-found: error
