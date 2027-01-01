@@ -43,10 +43,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import com.google.mlkit.common.model.DownloadConditions
-import com.google.mlkit.nl.translate.TranslateLanguage
-import com.google.mlkit.nl.translate.Translation
-import com.google.mlkit.nl.translate.TranslatorOptions
 
 private fun createImprovementProposal(suggestion: String, analysis: String): ImprovementProposal {
     fun section(vararg labels: String): String {
@@ -157,41 +153,15 @@ private fun UniversalAIHome() {
             ?.firstOrNull()
             ?.trim()
         if (result.resultCode == android.app.Activity.RESULT_OK && !spoken.isNullOrEmpty()) {
-            val sourceLanguage = when (speechLanguage) {
-                "gu-IN" -> TranslateLanguage.GUJARATI
-                "en-IN" -> TranslateLanguage.ENGLISH
-                else -> TranslateLanguage.HINDI
+            val languageName = when (speechLanguage) {
+                "gu-IN" -> "ગુજરાતી"
+                "en-IN" -> "English"
+                else -> "हिंदी"
             }
-            if (sourceLanguage == TranslateLanguage.HINDI) {
-                voiceStatus = "आपकी हिंदी बात समझी — AI जवाब तैयार कर रहा है…"
-                pendingVoiceQuestion = spoken
-            } else {
-                val options = TranslatorOptions.Builder()
-                    .setSourceLanguage(sourceLanguage)
-                    .setTargetLanguage(TranslateLanguage.HINDI)
-                    .build()
-                val translator = Translation.getClient(options)
-                voiceStatus = "टेक्स्ट मिला — हिंदी अनुवाद मॉडल तैयार हो रहा है…"
-                translator.downloadModelIfNeeded(DownloadConditions.Builder().build())
-                    .addOnSuccessListener {
-                        translator.translate(spoken)
-                            .addOnSuccessListener { translated ->
-                                voiceStatus = "ગુજરાતી/English बात का हिंदी अनुवाद पूरा — AI जवाब तैयार कर रहा है…"
-                                translator.close()
-                                pendingVoiceQuestion = translated
-                            }
-                            .addOnFailureListener {
-                                input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
-                                voiceStatus = "अनुवाद विफल — मूल टेक्स्ट रखा गया"
-                                translator.close()
-                            }
-                    }
-                    .addOnFailureListener {
-                        input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
-                        voiceStatus = "अनुवाद मॉडल डाउनलोड नहीं हुआ — मूल टेक्स्ट रखा गया"
-                        translator.close()
-                    }
-            }
+            // Preserve the original recognized language so the multilingual
+            // provider can answer in that language without forced translation.
+            voiceStatus = "$languageName में आपकी बात समझी — AI जवाब तैयार कर रहा है…"
+            pendingVoiceQuestion = spoken
         } else {
             voiceStatus = "आवाज़ नहीं मिली या सुनना रद्द हुआ"
         }
