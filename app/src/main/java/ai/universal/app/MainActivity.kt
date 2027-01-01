@@ -592,19 +592,38 @@ private fun UniversalAIHome() {
                     }
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = {
-                    selfAuditChecks = SelfAudit.run(context, providerConfig, useSavedMemoryInChat)
-                    showSelfAuditDialog = true
-                }) { Text("🔍 Self-Check") }
-                TextButton(onClick = { showMemoryDialog = true }) { Text("🧠 Saved Memory") }
-                TextButton(onClick = {
-                    useSavedMemoryInChat = !useSavedMemoryInChat
-                    providerStore.setMemoryContextEnabled(useSavedMemoryInChat)
-                    voiceStatus = if (useSavedMemoryInChat) "Saved Memory AI context में शामिल होगी; Provider consent आवश्यक है" else "Saved Memory अब AI को नहीं भेजी जाएगी"
-                }) { Text(if (useSavedMemoryInChat) "Memory AI: ON" else "Memory AI: OFF") }
-                TextButton(onClick = { showImprovementDialog = true }) { Text("💡 सुधार सुझाव") }
-                TextButton(onClick = { showProviderSettings = true }) { Text("⚙ AI Settings") }
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = { showMemoryDialog = true },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("🧠 Saved Memory", style = MaterialTheme.typography.labelLarge) }
+                    TextButton(
+                        onClick = {
+                            useSavedMemoryInChat = !useSavedMemoryInChat
+                            providerStore.setMemoryContextEnabled(useSavedMemoryInChat)
+                            voiceStatus = if (useSavedMemoryInChat) "Saved Memory AI context में शामिल होगी; Provider consent आवश्यक है" else "Saved Memory अब AI को नहीं भेजी जाएगी"
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) { Text(if (useSavedMemoryInChat) "Memory AI: ON" else "Memory AI: OFF", style = MaterialTheme.typography.labelLarge) }
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TextButton(
+                        onClick = {
+                            selfAuditChecks = SelfAudit.run(context, providerConfig, useSavedMemoryInChat)
+                            showSelfAuditDialog = true
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("🔍 Self-Check", style = MaterialTheme.typography.labelMedium) }
+                    TextButton(
+                        onClick = { showImprovementDialog = true },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("💡 सुधार सुझाव", style = MaterialTheme.typography.labelMedium) }
+                    TextButton(
+                        onClick = { showProviderSettings = true },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("⚙ AI Settings", style = MaterialTheme.typography.labelMedium) }
+                }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Button(onClick = { messages.clear(); store.clear() }, enabled = messages.isNotEmpty()) {
