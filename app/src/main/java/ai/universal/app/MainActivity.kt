@@ -121,6 +121,7 @@ private fun UniversalAIHome() {
     var showDataConsent by remember { mutableStateOf(false) }
     var pendingQuestion by remember { mutableStateOf<String?>(null) }
     var input by remember { mutableStateOf("") }
+    var pendingVoiceQuestion by remember { mutableStateOf<String?>(null) }
     var historySearch by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
     var ttsReady by remember { mutableStateOf(false) }
@@ -163,7 +164,7 @@ private fun UniversalAIHome() {
             }
             if (sourceLanguage == TranslateLanguage.HINDI) {
                 voiceStatus = "आपकी हिंदी बात समझी — AI जवाब तैयार कर रहा है…"
-                sendQuestion(spoken)
+                pendingVoiceQuestion = spoken
             } else {
                 val options = TranslatorOptions.Builder()
                     .setSourceLanguage(sourceLanguage)
@@ -177,7 +178,7 @@ private fun UniversalAIHome() {
                             .addOnSuccessListener { translated ->
                                 voiceStatus = "ગુજરાતી/English बात का हिंदी अनुवाद पूरा — AI जवाब तैयार कर रहा है…"
                                 translator.close()
-                                sendQuestion(translated)
+                                pendingVoiceQuestion = translated
                             }
                             .addOnFailureListener {
                                 input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
@@ -283,6 +284,14 @@ private fun UniversalAIHome() {
             } finally {
                 isSending = false
             }
+        }
+    }
+
+    LaunchedEffect(pendingVoiceQuestion) {
+        val voiceQuestion = pendingVoiceQuestion
+        if (!voiceQuestion.isNullOrBlank()) {
+            pendingVoiceQuestion = null
+            sendQuestion(voiceQuestion)
         }
     }
 
