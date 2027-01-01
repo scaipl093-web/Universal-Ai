@@ -41,12 +41,12 @@ Add a controlled development loop to the existing UniversalAI app. A user can de
 ### Phase A — Verifiable CI foundation
 - [x] Build APK on push, pull request and manual dispatch.
 - [x] Publish APK together with SHA-256 checksum and build metadata.
-- [ ] Add automated unit tests and run them in CI.
+- [x] Add automated unit tests and run them in CI (proposal JSON persistence and lifecycle transitions).
 - [ ] Add dependency and static-analysis checks.
 
 ### Phase B — In-app upgrade request lifecycle
 - [x] Encrypted local suggestions and improvement proposals exist.
-- [ ] Add explicit statuses: Draft, Analyzed, Awaiting Approval, Submitted, Building, Checks Failed, Ready for Review, Released.
+- [x] Add initial local statuses: Draft, Analyzed, Approved for Development, Rejected.\n- [ ] Connect these local states to a remote development-agent request lifecycle.
 - [ ] Show commit, workflow run and artifact details in the app.
 - [ ] Add cancellation and request history.
 
