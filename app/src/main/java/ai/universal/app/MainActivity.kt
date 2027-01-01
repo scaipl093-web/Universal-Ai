@@ -234,6 +234,12 @@ private fun UniversalAIHome() {
             showProviderSettings = true
             return
         }
+        if (!providerStore.hasRemoteConsent(config, useSavedMemoryInChat)) {
+            pendingQuestion = question
+            showDataConsent = true
+            voiceStatus = "डेटा भेजने से पहले अनुमति आवश्यक है"
+            return
+        }
         if (appendUserMessage) messages.add(ChatMessage(question, true))
         scope.launch {
             isSending = true
@@ -266,7 +272,7 @@ private fun UniversalAIHome() {
             confirmButton = {
                 TextButton(onClick = {
                     val config = providerConfig
-                    if (config != null) providerStore.grantRemoteConsent(config)
+                    if (config != null) providerStore.grantRemoteConsent(config, useSavedMemoryInChat)
                     val question = pendingQuestion
                     pendingQuestion = null
                     showDataConsent = false
@@ -697,7 +703,7 @@ private fun UniversalAIHome() {
                             if (config == null) {
                                 voiceStatus = "पहले AI Settings में provider configure करें"
                                 showProviderSettings = true
-                            } else if (providerStore.hasRemoteConsent(config)) {
+                            } else if (providerStore.hasRemoteConsent(config, useSavedMemoryInChat)) {
                                 sendQuestion(question)
                             } else {
                                 pendingQuestion = question
