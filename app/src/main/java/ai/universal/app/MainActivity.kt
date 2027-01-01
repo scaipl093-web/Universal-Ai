@@ -46,6 +46,38 @@ import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.TranslatorOptions
 
+private fun createImprovementProposal(suggestion: String, analysis: String): ImprovementProposal {
+    fun section(vararg labels: String): String {
+        val lines = analysis.lines()
+        val start = lines.indexOfFirst { line ->
+            val normalized = line.trim().trimStart('#', '*', '-', ' ')
+            labels.any { label -> normalized.startsWith(label, ignoreCase = true) }
+        }
+        if (start < 0) return "AI विश्लेषण में अलग से स्पष्ट नहीं किया गया।"
+        val first = lines[start].substringAfter(':', "").trim()
+        val body = mutableListOf<String>()
+        if (first.isNotBlank()) body.add(first)
+        for (index in start + 1 until lines.size) {
+            val line = lines[index].trim()
+            if (line.matches(Regex("^#{1,4}\\\\s+.*")) ||
+                listOf("Problem", "Desired outcome", "Proposed approach", "Risks", "Acceptance criteria", "Test cases")
+                    .any { line.startsWith(it, ignoreCase = true) }) break
+            if (line.isNotBlank()) body.add(line)
+        }
+        return body.joinToString("\\n").ifBlank { "AI विश्लेषण में अलग से स्पष्ट नहीं किया गया।" }
+    }
+    return ImprovementProposal(
+        sourceSuggestion = suggestion,
+        title = suggestion.replace(Regex("\\\\s+"), " ").take(90),
+        problem = section("Problem", "समस्या"),
+        expectedBehavior = section("Desired outcome", "Expected behavior", "अपेक्षित परिणाम"),
+        scope = section("Proposed approach", "Scope", "प्रस्तावित तरीका"),
+        affectedModules = listOf("Android app", "AI provider integration (यदि लागू हो)"),
+        risks = section("Risks", "Risks and privacy", "जोखिम"),
+        testCases = section("Acceptance criteria", "Test cases", "स्वीकृति मानदंड")
+    )
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +99,7 @@ private fun UniversalAIHome() {
     var isAnalyzingImprovement by remember { mutableStateOf(false) }
     val improvementSuggestions = remember { mutableStateListOf<String>().apply { addAll(improvementStore.load()) } }
     val savedImprovementAnalyses = remember { mutableStateMapOf<String, String>().apply { putAll(improvementStore.loadAnalyses()) } }
+    val improvementProposals = remember { mutableStateListOf<ImprovementProposal>().apply { addAll(improvementStore.loadProposals()) } }
     var providerConfig by remember { mutableStateOf(providerStore.load()) }
     var showProviderSettings by remember { mutableStateOf(false) }
     var providerEndpoint by remember { mutableStateOf(providerConfig?.endpoint ?: "https://api.openai.com/v1") }
@@ -264,6 +297,14 @@ private fun UniversalAIHome() {
                                         savedImprovementAnalyses[suggestion]?.let { analysis ->
                                             Text("पिछला AI विश्लेषण सुरक्षित है", style = MaterialTheme.typography.labelSmall)
                                             Text(analysis, style = MaterialTheme.typography.bodySmall)
+                                            TextButton(onClick = {
+                                                val proposal = createImprovementProposal(suggestion, analysis)
+                                                improvementProposals.add(0, proposal)
+                                                improvementStore.saveProposals(improvementProposals.toList())
+                                                voiceStatus = "Review के लिए Improvement Proposal encrypted रूप में सेव हुआ"
+                                            }, enabled = improvementProposals.none { it.sourceSuggestion == suggestion }) {
+                                                Text(if (improvementProposals.any { it.sourceSuggestion == suggestion }) "Proposal पहले से सेव है" else "Review Proposal बनाएं")
+                                            }
                                         }
                                     }
                                     TextButton(onClick = {
@@ -283,6 +324,28 @@ private fun UniversalAIHome() {
                             improvementStore.save(emptyList())
                             voiceStatus = "सभी सुझाव हटाए गए"
                         }) { Text("सभी सुझाव हटाएँ") }
+                    }
+                    if (improvementProposals.isNotEmpty()) {
+                        Text("सेव किए गए Improvement Proposals: ${improvementProposals.size}", style = MaterialTheme.typography.titleSmall)
+                        improvementProposals.forEach { proposal ->
+                            Card(modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(proposal.title, style = MaterialTheme.typography.titleSmall)
+                                    Text("स्थिति: ${proposal.status} • Review बाकी", style = MaterialTheme.typography.labelSmall)
+                                    Text("समस्या: ${proposal.problem}", style = MaterialTheme.typography.bodySmall)
+                                    Text("अपेक्षित व्यवहार: ${proposal.expectedBehavior}", style = MaterialTheme.typography.bodySmall)
+                                    Text("Scope: ${proposal.scope}", style = MaterialTheme.typography.bodySmall)
+                                    Text("प्रभावित मॉड्यूल: ${proposal.affectedModules.joinToString()}", style = MaterialTheme.typography.bodySmall)
+                                    Text("जोखिम: ${proposal.risks}", style = MaterialTheme.typography.bodySmall)
+                                    Text("Test cases: ${proposal.testCases}", style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = {
+                                        improvementProposals.remove(proposal)
+                                        improvementStore.saveProposals(improvementProposals.toList())
+                                        voiceStatus = "Proposal हटाया गया"
+                                    }) { Text("Proposal हटाएँ") }
+                                }
+                            }
+                        }
                     }
                     Text("नोट: सुझाव इस डिवाइस पर encrypted हैं। AI विश्लेषण, code बनाना, test करना और बदलाव लागू करना अभी अगले चरण हैं।", style = MaterialTheme.typography.bodySmall)
                 }
