@@ -5,6 +5,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import org.json.JSONArray
+import org.json.JSONObject
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -12,20 +13,15 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Stores user-submitted improvement ideas locally with Android Keystore-backed AES-GCM.
- * This is an intake queue only; it does not generate, execute, or apply code changes.
+ * Stores improvement suggestions and their AI analyses locally with Android Keystore AES-GCM.
+ * It never generates, executes, or applies code changes.
  */
 internal class SelfImprovementStore(context: Context) {
     private val preferences = context.getSharedPreferences("universal_ai_improvement_ideas", Context.MODE_PRIVATE)
     private val alias = "universal_ai_improvement_key"
 
     fun load(): List<String> = try {
-        val encoded = preferences.getString("ideas", null) ?: return emptyList()
-        val bytes = Base64.decode(encoded, Base64.NO_WRAP)
-        require(bytes.size > 12)
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
-        val array = JSONArray(String(cipher.doFinal(bytes.copyOfRange(12, bytes.size)), Charsets.UTF_8))
+        val array = JSONArray(decrypt("ideas") ?: return emptyList())
         (0 until array.length()).map { array.getString(it) }
     } catch (_: Exception) {
         emptyList()
@@ -34,10 +30,36 @@ internal class SelfImprovementStore(context: Context) {
     fun save(ideas: List<String>) {
         val array = JSONArray()
         ideas.forEach { array.put(it) }
+        encrypt("ideas", array.toString())
+    }
+
+    fun loadAnalyses(): Map<String, String> = try {
+        val json = JSONObject(decrypt("analyses") ?: return emptyMap())
+        json.keys().asSequence().associateWith { json.getString(it) }
+    } catch (_: Exception) {
+        emptyMap()
+    }
+
+    fun saveAnalyses(analyses: Map<String, String>) {
+        val json = JSONObject()
+        analyses.forEach { (suggestion, analysis) -> json.put(suggestion, analysis) }
+        encrypt("analyses", json.toString())
+    }
+
+    private fun encrypt(key: String, value: String) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, secretKey())
-        val encrypted = cipher.iv + cipher.doFinal(array.toString().toByteArray(Charsets.UTF_8))
-        preferences.edit().putString("ideas", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
+        val encrypted = cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        preferences.edit().putString(key, Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
+    }
+
+    private fun decrypt(key: String): String? {
+        val encoded = preferences.getString(key, null) ?: return null
+        val bytes = Base64.decode(encoded, Base64.NO_WRAP)
+        require(bytes.size > 12)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
+        return String(cipher.doFinal(bytes.copyOfRange(12, bytes.size)), Charsets.UTF_8)
     }
 
     private fun secretKey(): SecretKey {
