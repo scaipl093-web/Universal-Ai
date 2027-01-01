@@ -66,6 +66,7 @@ private fun UniversalAIHome() {
     var improvementAnalysis by remember { mutableStateOf("") }
     var isAnalyzingImprovement by remember { mutableStateOf(false) }
     val improvementSuggestions = remember { mutableStateListOf<String>().apply { addAll(improvementStore.load()) } }
+    val savedImprovementAnalyses = remember { mutableStateMapOf<String, String>().apply { putAll(improvementStore.loadAnalyses()) } }
     var providerConfig by remember { mutableStateOf(providerStore.load()) }
     var showProviderSettings by remember { mutableStateOf(false) }
     var providerEndpoint by remember { mutableStateOf(providerConfig?.endpoint ?: "https://api.openai.com/v1") }
@@ -259,9 +260,15 @@ private fun UniversalAIHome() {
                                         TextButton(
                                             onClick = { pendingImprovementAnalysis = suggestion },
                                             enabled = !isAnalyzingImprovement && providerConfig != null
-                                        ) { Text("AI से विश्लेषण") }
+                                        ) { Text(if (savedImprovementAnalyses.containsKey(suggestion)) "AI विश्लेषण देखें / दोबारा करें" else "AI से विश्लेषण") }
+                                        savedImprovementAnalyses[suggestion]?.let { analysis ->
+                                            Text("पिछला AI विश्लेषण सुरक्षित है", style = MaterialTheme.typography.labelSmall)
+                                            Text(analysis, style = MaterialTheme.typography.bodySmall)
+                                        }
                                     }
                                     TextButton(onClick = {
+                                        savedImprovementAnalyses.remove(suggestion)
+                                        improvementStore.saveAnalyses(savedImprovementAnalyses.toMap())
                                         improvementSuggestions.removeAt(index)
                                         improvementStore.save(improvementSuggestions.toList())
                                         voiceStatus = "सुझाव हटाया गया"
@@ -271,6 +278,8 @@ private fun UniversalAIHome() {
                         }
                         TextButton(onClick = {
                             improvementSuggestions.clear()
+                            savedImprovementAnalyses.clear()
+                            improvementStore.saveAnalyses(emptyMap())
                             improvementStore.save(emptyList())
                             voiceStatus = "सभी सुझाव हटाए गए"
                         }) { Text("सभी सुझाव हटाएँ") }
@@ -316,8 +325,10 @@ private fun UniversalAIHome() {
                                 val result = withContext(Dispatchers.IO) {
                                     AiProviderClient.answer(config, listOf(ChatMessage(prompt, true)))
                                 }
+                                savedImprovementAnalyses[suggestion] = result
+                                improvementStore.saveAnalyses(savedImprovementAnalyses.toMap())
                                 improvementAnalysis = result
-                                voiceStatus = "AI विश्लेषण पूरा हुआ"
+                                voiceStatus = "AI विश्लेषण पूरा हुआ और encrypted रूप में सेव हुआ"
                             } catch (error: Exception) {
                                 voiceStatus = error.message ?: "AI विश्लेषण विफल हुआ"
                             } finally {
