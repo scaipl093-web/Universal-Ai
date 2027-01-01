@@ -9,6 +9,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.KeyStore
+import java.security.MessageDigest
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -55,7 +56,9 @@ internal class AiProviderConfigStore(context: Context) {
     }
 
     private fun consentIdentity(config: AiProviderConfig): String =
-        (config.endpoint.trim().trimEnd('/') + "|" + config.model.trim()).hashCode().toString()
+        MessageDigest.getInstance("SHA-256")
+            .digest((config.endpoint.trim().trimEnd('/') + "|" + config.model.trim()).toByteArray(Charsets.UTF_8))
+            .joinToString("") { byte -> "%02x".format(byte) }
 
     fun clear() { prefs.edit().remove("config").remove("remote_consent").apply() }
 
