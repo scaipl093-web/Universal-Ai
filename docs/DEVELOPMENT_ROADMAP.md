@@ -85,6 +85,34 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 - [ ] Add optional sync with explicit user control.
 - [ ] Add PC-assisted inference only when paired and enabled.
 
+## Self-Improvement System — core product capability
+
+The user can describe a limitation in ChatGPT or another AI and explain the outcome they want UniversalAI to achieve. UniversalAI should turn that feedback into a controlled engineering workflow, not silently rewrite itself.
+
+### Staged implementation
+- [x] Add an in-app improvement-suggestion entry point.
+- [x] Encrypt saved suggestions locally with Android Keystore AES-GCM.
+- [ ] Let the configured AI provider classify the limitation and ask for missing acceptance criteria.
+- [ ] Convert an accepted suggestion into a structured improvement proposal: problem, expected behavior, scope, risks, affected modules and test cases.
+- [ ] Generate a patch in an isolated working branch or workspace; never overwrite the user's working files.
+- [ ] Run static checks, unit tests, build and regression tests.
+- [ ] Show a human-readable diff and test report.
+- [ ] Require explicit user approval before merging, installing or applying any code change.
+- [ ] Keep rollback information and record the exact commit/build that contains the change.
+- [ ] Verify the resulting behavior; mark the improvement complete only after tests and relevant device checks pass.
+
+### Safety boundaries
+- No autonomous self-modification or silent installation.
+- No execution of generated code on the user's PC or phone without explicit approval.
+- Never expose or embed API keys, passwords, signing keys or private user data in prompts, generated patches or logs.
+- Treat model output and user-provided content as untrusted input; validate patches and tool arguments.
+- Use least privilege and an isolated build/test environment.
+- External actions, destructive operations and permission changes require confirmation.
+- If a task cannot be implemented or verified, report the limitation rather than claiming success.
+
+### Current implementation boundary
+The current Android UI can collect and encrypt suggestions locally. It does not yet send them to an AI for analysis, generate code, run tests on proposed patches, or apply changes. Those remain future milestones.
+
 ## Phase 9 — Continuous improvement
 - [ ] Collect opt-in diagnostics without secrets or private content.
 - [ ] Maintain a prioritized gap/bug backlog.
