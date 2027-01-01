@@ -162,8 +162,8 @@ private fun UniversalAIHome() {
                 else -> TranslateLanguage.HINDI
             }
             if (sourceLanguage == TranslateLanguage.HINDI) {
-                input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
-                voiceStatus = "हिंदी आवाज़ टेक्स्ट में बदल गई"
+                voiceStatus = "आपकी हिंदी बात समझी — AI जवाब तैयार कर रहा है…"
+                sendQuestion(spoken)
             } else {
                 val options = TranslatorOptions.Builder()
                     .setSourceLanguage(sourceLanguage)
@@ -175,13 +175,9 @@ private fun UniversalAIHome() {
                     .addOnSuccessListener {
                         translator.translate(spoken)
                             .addOnSuccessListener { translated ->
-                                input = listOf(
-                                    input.trim(),
-                                    "[$spokenLanguageLabel] $spoken",
-                                    "[हिंदी अनुवाद] $translated"
-                                ).filter { it.isNotEmpty() }.joinToString("\n")
-                                voiceStatus = "हिंदी अनुवाद पूरा हुआ"
+                                voiceStatus = "ગુજરાતી/English बात का हिंदी अनुवाद पूरा — AI जवाब तैयार कर रहा है…"
                                 translator.close()
+                                sendQuestion(translated)
                             }
                             .addOnFailureListener {
                                 input = listOf(input.trim(), spoken).filter { it.isNotEmpty() }.joinToString(" ")
@@ -258,7 +254,29 @@ private fun UniversalAIHome() {
                 }
                 messages.add(ChatMessage(reply, false))
                 failedQuestion = null
-                voiceStatus = "AI जवाब मिल गया"
+                if (ttsReady) {
+                    val locale = Locale.forLanguageTag(speechLanguage)
+                    val languageResult = textToSpeech.setLanguage(locale)
+                    if (languageResult != TextToSpeech.LANG_MISSING_DATA &&
+                        languageResult != TextToSpeech.LANG_NOT_SUPPORTED
+                    ) {
+                        val speakResult = textToSpeech.speak(
+                            reply,
+                            TextToSpeech.QUEUE_FLUSH,
+                            null,
+                            "universal_ai_auto_reply"
+                        )
+                        voiceStatus = if (speakResult == TextToSpeech.ERROR) {
+                            "AI जवाब मिला, लेकिन आवाज़ शुरू नहीं हुई — TTS सेटिंग जाँचें"
+                        } else {
+                            "AI जवाब मिल गया — अब आवाज़ में सुनिए 🔊"
+                        }
+                    } else {
+                        voiceStatus = "AI जवाब मिल गया — चुनी हुई भाषा की आवाज़ उपलब्ध नहीं है"
+                    }
+                } else {
+                    voiceStatus = "AI जवाब मिल गया — Text-to-Speech अभी तैयार नहीं है"
+                }
             } catch (error: Exception) {
                 failedQuestion = question
                 voiceStatus = (error.message ?: "AI सेवा से कनेक्शन नहीं हो पाया") + " — Retry कर सकते हैं"
