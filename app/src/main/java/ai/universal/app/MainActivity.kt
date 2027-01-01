@@ -58,7 +58,11 @@ private fun UniversalAIHome() {
     val context = LocalContext.current
     val store = remember(context) { ConversationStore(context.applicationContext) }
     val providerStore = remember(context) { AiProviderConfigStore(context.applicationContext) }
+    val improvementStore = remember(context) { SelfImprovementStore(context.applicationContext) }
     val scope = rememberCoroutineScope()
+    var showImprovementDialog by remember { mutableStateOf(false) }
+    var improvementText by remember { mutableStateOf("") }
+    val improvementSuggestions = remember { mutableStateListOf<String>().apply { addAll(improvementStore.load()) } }
     var providerConfig by remember { mutableStateOf(providerStore.load()) }
     var showProviderSettings by remember { mutableStateOf(false) }
     var providerEndpoint by remember { mutableStateOf(providerConfig?.endpoint ?: "https://api.openai.com/v1") }
@@ -223,6 +227,41 @@ private fun UniversalAIHome() {
         )
     }
 
+    if (showImprovementDialog) {
+        AlertDialog(
+            onDismissRequest = { showImprovementDialog = false },
+            title = { Text("UniversalAI को बेहतर बनाने का सुझाव") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("बताइए किस AI की कमी को UniversalAI में दूर करना है और आप क्या परिणाम चाहते हैं। सुझाव इस डिवाइस पर encrypted रूप में सेव होगा।")
+                    OutlinedTextField(
+                        value = improvementText,
+                        onValueChange = { improvementText = it },
+                        label = { Text("कमी और अपेक्षित समाधान") },
+                        placeholder = { Text("उदाहरण: बड़ी Excel रिपोर्ट का विश्लेषण कर सके…") },
+                        minLines = 3,
+                        maxLines = 5
+                    )
+                    Text("सेव किए गए सुझाव: ${improvementSuggestions.size}", style = MaterialTheme.typography.labelSmall)
+                    Text("नोट: यह पहला चरण सुझाव सुरक्षित रखता है। AI द्वारा code बनाना, test करना और आपकी अनुमति से बदलाव लागू करना आगे के चरणों में बनेगा।", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val suggestion = improvementText.trim()
+                    if (suggestion.isNotEmpty()) {
+                        improvementSuggestions.add(suggestion)
+                        improvementStore.save(improvementSuggestions.toList())
+                        improvementText = ""
+                        showImprovementDialog = false
+                        voiceStatus = "सुधार सुझाव सुरक्षित रूप से सेव हुआ"
+                    }
+                }, enabled = improvementText.isNotBlank()) { Text("सुझाव सेव करें") }
+            },
+            dismissButton = { TextButton(onClick = { showImprovementDialog = false }) { Text("बंद करें") } }
+        )
+    }
+
     if (showProviderSettings) {
         AlertDialog(
             onDismissRequest = { showProviderSettings = false },
@@ -270,6 +309,7 @@ private fun UniversalAIHome() {
             Spacer(Modifier.height(8.dp))
             Text(if (providerConfig == null) "AI मॉडल कनेक्ट नहीं है — Settings में provider जोड़ें" else "AI provider कॉन्फ़िगर है", style = MaterialTheme.typography.labelSmall)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { showImprovementDialog = true }) { Text("💡 सुधार सुझाव") }
                 TextButton(onClick = { showProviderSettings = true }) { Text("⚙ AI Settings") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
