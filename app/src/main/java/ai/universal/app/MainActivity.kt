@@ -93,6 +93,7 @@ private fun UniversalAIHome() {
     val improvementStore = remember(context) { SelfImprovementStore(context.applicationContext) }
     val memoryStore = remember(context) { UserMemoryStore(context.applicationContext) }
     val userMemories = remember { mutableStateListOf<UserMemory>().apply { addAll(memoryStore.load()) } }
+    var useSavedMemoryInChat by remember { mutableStateOf(providerStore.isMemoryContextEnabled()) }
     var showMemoryDialog by remember { mutableStateOf(false) }
     var memoryDraft by remember { mutableStateOf("") }
     var editingMemoryId by remember { mutableStateOf<String?>(null) }
@@ -239,7 +240,11 @@ private fun UniversalAIHome() {
             voiceStatus = "AI जवाब तैयार कर रहा है…"
             try {
                 val reply = withContext(Dispatchers.IO) {
-                    AiProviderClient.answer(config, messages.toList())
+                    AiProviderClient.answer(
+                        config,
+                        messages.toList(),
+                        if (useSavedMemoryInChat) userMemories.toList() else emptyList()
+                    )
                 }
                 messages.add(ChatMessage(reply, false))
                 failedQuestion = null
@@ -257,7 +262,7 @@ private fun UniversalAIHome() {
         AlertDialog(
             onDismissRequest = { showDataConsent = false; pendingQuestion = null },
             title = { Text("AI Provider को डेटा भेजने की अनुमति") },
-            text = { Text("आपका सवाल और हाल की बातचीत (अधिकतम 20 संदेश) चुने हुए AI Provider को HTTPS के माध्यम से भेजी जाएगी। Provider अपनी गोपनीयता नीति के अनुसार डेटा संसाधित कर सकता है। आगे बढ़ने पर ही डेटा भेजा जाएगा।") },
+            text = { Text("आपका सवाल और हाल की बातचीत (अधिकतम 20 संदेश) चुने हुए AI Provider को HTTPS के माध्यम से भेजी जाएगी। " + if (useSavedMemoryInChat && userMemories.isNotEmpty()) "आपकी अनुमति से Saved Memory भी AI Provider को भेजी जाएगी। " else "Saved Memory इस अनुरोध में शामिल नहीं होगी। " + "Provider अपनी गोपनीयता नीति के अनुसार डेटा संसाधित कर सकता है। आगे बढ़ने पर ही डेटा भेजा जाएगा।") },
             confirmButton = {
                 TextButton(onClick = {
                     val config = providerConfig
@@ -556,6 +561,11 @@ private fun UniversalAIHome() {
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { showMemoryDialog = true }) { Text("🧠 Saved Memory") }
+                TextButton(onClick = {
+                    useSavedMemoryInChat = !useSavedMemoryInChat
+                    providerStore.setMemoryContextEnabled(useSavedMemoryInChat)
+                    voiceStatus = if (useSavedMemoryInChat) "Saved Memory AI context में शामिल होगी; Provider consent आवश्यक है" else "Saved Memory अब AI को नहीं भेजी जाएगी"
+                }) { Text(if (useSavedMemoryInChat) "Memory AI: ON" else "Memory AI: OFF") }
                 TextButton(onClick = { showImprovementDialog = true }) { Text("💡 सुधार सुझाव") }
                 TextButton(onClick = { showProviderSettings = true }) { Text("⚙ AI Settings") }
             }
