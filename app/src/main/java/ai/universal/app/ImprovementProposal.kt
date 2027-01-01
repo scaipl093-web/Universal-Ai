@@ -4,6 +4,29 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
+internal object ProposalStatus {
+    const val DRAFT = "DRAFT"
+    const val ANALYZED = "ANALYZED"
+    const val APPROVED_FOR_DEVELOPMENT = "APPROVED_FOR_DEVELOPMENT"
+    const val REJECTED = "REJECTED"
+
+    fun canTransition(from: String, to: String): Boolean = when (from) {
+        DRAFT -> to == ANALYZED || to == REJECTED
+        ANALYZED -> to == APPROVED_FOR_DEVELOPMENT || to == REJECTED
+        APPROVED_FOR_DEVELOPMENT -> to == REJECTED
+        REJECTED -> false
+        else -> false
+    }
+
+    fun label(status: String): String = when (status) {
+        DRAFT -> "ड्राफ्ट"
+        ANALYZED -> "विश्लेषित — समीक्षा बाकी"
+        APPROVED_FOR_DEVELOPMENT -> "डेवलपमेंट के लिए मंजूर (स्थानीय रिकॉर्ड)"
+        REJECTED -> "अस्वीकृत"
+        else -> "अज्ञात स्थिति"
+    }
+}
+
 internal data class ImprovementProposal(
     val id: String = UUID.randomUUID().toString(),
     val sourceSuggestion: String,
@@ -15,8 +38,15 @@ internal data class ImprovementProposal(
     val risks: String,
     val testCases: String,
     val createdAt: Long = System.currentTimeMillis(),
-    val status: String = "DRAFT"
+    val status: String = ProposalStatus.DRAFT
 ) {
+    fun withStatus(nextStatus: String): ImprovementProposal {
+        require(ProposalStatus.canTransition(status, nextStatus)) {
+            "Invalid proposal status transition: $status -> $nextStatus"
+        }
+        return copy(status = nextStatus)
+    }
+
     fun toJson(): JSONObject = JSONObject()
         .put("id", id)
         .put("sourceSuggestion", sourceSuggestion)
@@ -44,7 +74,7 @@ internal data class ImprovementProposal(
             risks = json.optString("risks"),
             testCases = json.optString("testCases"),
             createdAt = json.optLong("createdAt", System.currentTimeMillis()),
-            status = json.optString("status", "DRAFT")
+            status = json.optString("status", ProposalStatus.DRAFT)
         )
     }
 }
