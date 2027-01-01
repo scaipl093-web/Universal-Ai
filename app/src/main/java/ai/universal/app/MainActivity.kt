@@ -243,7 +243,30 @@ private fun UniversalAIHome() {
                         maxLines = 5
                     )
                     Text("सेव किए गए सुझाव: ${improvementSuggestions.size}", style = MaterialTheme.typography.labelSmall)
-                    Text("नोट: यह पहला चरण सुझाव सुरक्षित रखता है। AI द्वारा code बनाना, test करना और आपकी अनुमति से बदलाव लागू करना आगे के चरणों में बनेगा।", style = MaterialTheme.typography.bodySmall)
+                    if (improvementSuggestions.isNotEmpty()) {
+                        Text("आपके सुझाव", style = MaterialTheme.typography.titleSmall)
+                        improvementSuggestions.forEachIndexed { index, suggestion ->
+                            Card(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(8.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text("${index + 1}. $suggestion", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = {
+                                        improvementSuggestions.removeAt(index)
+                                        improvementStore.save(improvementSuggestions.toList())
+                                        voiceStatus = "सुझाव हटाया गया"
+                                    }) { Text("हटाएँ") }
+                                }
+                            }
+                        }
+                        TextButton(onClick = {
+                            improvementSuggestions.clear()
+                            improvementStore.save(emptyList())
+                            voiceStatus = "सभी सुझाव हटाए गए"
+                        }) { Text("सभी सुझाव हटाएँ") }
+                    }
+                    Text("नोट: सुझाव इस डिवाइस पर encrypted हैं। AI विश्लेषण, code बनाना, test करना और बदलाव लागू करना अभी अगले चरण हैं।", style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {
