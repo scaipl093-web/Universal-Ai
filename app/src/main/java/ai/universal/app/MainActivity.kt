@@ -91,6 +91,12 @@ private fun UniversalAIHome() {
     val store = remember(context) { ConversationStore(context.applicationContext) }
     val providerStore = remember(context) { AiProviderConfigStore(context.applicationContext) }
     val improvementStore = remember(context) { SelfImprovementStore(context.applicationContext) }
+    val memoryStore = remember(context) { UserMemoryStore(context.applicationContext) }
+    val userMemories = remember { mutableStateListOf<UserMemory>().apply { addAll(memoryStore.load()) } }
+    var showMemoryDialog by remember { mutableStateOf(false) }
+    var memoryDraft by remember { mutableStateOf("") }
+    var editingMemoryId by remember { mutableStateOf<String?>(null) }
+    var memoryToDelete by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     var showImprovementDialog by remember { mutableStateOf(false) }
     var improvementText by remember { mutableStateOf("") }
@@ -265,6 +271,88 @@ private fun UniversalAIHome() {
             dismissButton = {
                 TextButton(onClick = { showDataConsent = false; pendingQuestion = null; voiceStatus = "डेटा साझा नहीं किया गया" }) { Text("अभी नहीं") }
             }
+        )
+    }
+
+    if (showMemoryDialog) {
+        AlertDialog(
+            onDismissRequest = { showMemoryDialog = false; memoryDraft = ""; editingMemoryId = null },
+            title = { Text("मेरी Saved Memory") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("यहाँ केवल वही जानकारी सेव करें जिसे आप भविष्य में याद रखना चाहते हैं। Memory इस डिवाइस पर encrypted रहेगी और अपने-आप AI Provider को नहीं भेजी जाएगी।")
+                    OutlinedTextField(
+                        value = memoryDraft,
+                        onValueChange = { memoryDraft = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(if (editingMemoryId == null) "नई Memory" else "Memory Edit करें") },
+                        placeholder = { Text("उदाहरण: मुझे जवाब हिंदी में पसंद हैं") },
+                        minLines = 2,
+                        maxLines = 4
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            val value = memoryDraft.trim()
+                            if (value.isNotEmpty()) {
+                                val now = System.currentTimeMillis()
+                                val index = userMemories.indexOfFirst { it.id == editingMemoryId }
+                                if (index >= 0) {
+                                    val old = userMemories[index]
+                                    userMemories[index] = old.copy(text = value, updatedAt = now)
+                                } else {
+                                    userMemories.add(0, UserMemory(text = value))
+                                }
+                                memoryStore.save(userMemories.toList())
+                                memoryDraft = ""
+                                editingMemoryId = null
+                                voiceStatus = "Memory encrypted रूप में सेव हुई"
+                            }
+                        }, enabled = memoryDraft.isNotBlank()) { Text(if (editingMemoryId == null) "Memory सेव करें" else "अपडेट करें") }
+                        if (editingMemoryId != null) {
+                            TextButton(onClick = { memoryDraft = ""; editingMemoryId = null }) { Text("रद्द करें") }
+                        }
+                    }
+                    Text("Saved memories: ${userMemories.size}", style = MaterialTheme.typography.labelSmall)
+                    if (userMemories.isEmpty()) {
+                        Text("अभी कोई Memory सेव नहीं है।", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        userMemories.forEach { memory ->
+                            Card(modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(8.dp)) {
+                                    Text(memory.text, style = MaterialTheme.typography.bodyMedium)
+                                    Row {
+                                        TextButton(onClick = {
+                                            editingMemoryId = memory.id
+                                            memoryDraft = memory.text
+                                        }) { Text("Edit") }
+                                        TextButton(onClick = { memoryToDelete = memory.id }) { Text("Delete") }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showMemoryDialog = false; memoryDraft = ""; editingMemoryId = null }) { Text("बंद करें") } }
+        )
+    }
+
+    if (memoryToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { memoryToDelete = null },
+            title = { Text("Memory हटाएँ?") },
+            text = { Text("यह Memory इस डिवाइस से स्थायी रूप से हट जाएगी।") },
+            confirmButton = {
+                TextButton(onClick = {
+                    userMemories.removeAll { it.id == memoryToDelete }
+                    memoryStore.save(userMemories.toList())
+                    memoryToDelete = null
+                    editingMemoryId = null
+                    memoryDraft = ""
+                    voiceStatus = "Memory हटा दी गई"
+                }) { Text("हटाएँ") }
+            },
+            dismissButton = { TextButton(onClick = { memoryToDelete = null }) { Text("रद्द करें") } }
         )
     }
 
@@ -467,6 +555,7 @@ private fun UniversalAIHome() {
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { showMemoryDialog = true }) { Text("🧠 Saved Memory") }
                 TextButton(onClick = { showImprovementDialog = true }) { Text("💡 सुधार सुझाव") }
                 TextButton(onClick = { showProviderSettings = true }) { Text("⚙ AI Settings") }
             }
