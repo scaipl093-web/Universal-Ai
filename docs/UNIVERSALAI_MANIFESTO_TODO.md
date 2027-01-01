@@ -19,7 +19,9 @@ UniversalAI should become a dependable personal assistant across Android and Win
 
 ## Current verified baseline
 
-- Latest workflow #84 (commit `a8c97d5fcb157f435aad169de1f7622b1ec30a86`) completed successfully: Android unit tests, debug APK build, checksum/metadata generation and artifact upload all passed.
+- Latest verified workflow #88 (commit `6dc31bc6bb1b5c9034ae7054ac89df6cec47cb3d`) completed successfully: Android unit tests, debug APK build, checksum/metadata generation and artifact upload all passed. This build includes the SoftwareProjectBlueprint model, five blueprint validation tests and the Windows path-separator correction.
+- Workflows #86 and #87 failed because of invalid Kotlin backslash escape sequences in the initial blueprint implementation; workflow #88 corrected the issue and passed. Do not treat the failed runs as successful.
+- Workflows #89 and #90 are now building/testing the initial SoftwareProjectTemplateCatalog for Data Analyzer, Android App, Windows Utility and Web App. Their final results must be checked.
 - Workflow #83 (commit `7b42f01ac86dad4d29856e20e4b646d05229a358`) also completed successfully with the same test/build/artifact steps.
 - Workflow #80 (commit `8fc9c8f837cde18e045d6d419c310d3e0bc2202f`) verified the multilingual voice change; original Hindi/Gujarati/English recognized text is preserved and sent to the configured provider without forced translation.
 - Workflow #77 failed at Kotlin compilation; the callback dispatch fix in #78 passed, and later workflows #80, #83 and #84 also passed.
@@ -50,7 +52,9 @@ UniversalAI should become a dependable personal assistant across Android and Win
 
 ### P0 — Implement the Natural-language Software Factory
 - [ ] Add a natural-language request flow that turns the user's description into a reviewable software brief (purpose, platform, features, inputs/outputs, constraints and acceptance criteria), asking only for essential missing details.
-- [ ] Create a typed project blueprint and file manifest, with reusable starter templates for Android apps, Windows utilities, web apps, data analyzers, Excel/report automation and dashboards.
+- [x] Add a typed project blueprint and file manifest model with validation for required fields, duplicate paths and unsafe relative paths.
+- [x] Add initial reusable planning templates for Android apps, Windows utilities, web apps and data analyzers.
+- [ ] Expand templates to report automation and dashboards, and turn planning templates into complete source-file templates.
 - [ ] Generate real source files in a new isolated workspace by default; never overwrite an existing project or user file without explicit approval.
 - [ ] Add a safe build/test runner (prefer a remote isolated CI worker for Android/Windows builds); return actual logs, test results, artifact links, commit/version and checksums.
 - [ ] Add preview/review of generated files and diffs, then require explicit user approval before applying patches, installing dependencies, signing, publishing or deploying.
