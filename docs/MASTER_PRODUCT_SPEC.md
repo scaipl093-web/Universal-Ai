@@ -54,6 +54,21 @@ A Send button without a functioning response engine is not a usable milestone an
 - Store only permitted information; do not treat every chat message as permanent memory.
 - Encrypt sensitive local data and define backup/sync behavior.
 
+### G. User-directed self-improvement
+
+The user can tell UniversalAI that another AI tool has a limitation and describe the behavior they expect instead. UniversalAI should:
+- capture the user's problem statement and desired outcome;
+- use an enabled model to clarify and analyze the gap;
+- produce a scoped proposal with acceptance criteria, affected components, risks and tests;
+- generate changes only in an isolated branch/workspace;
+- run automated checks and report a reviewable diff;
+- obtain explicit approval before applying, merging, installing or deploying any change;
+- preserve rollback information and verify the result before marking it complete.
+
+This capability must not imply that UniversalAI can modify ChatGPT itself, access another product's private internals, or guarantee that every requested capability is technically or legally possible. It can independently build a permitted alternative within its own codebase.
+
+**Current status:** Android has an encrypted local suggestion-intake UI only. AI analysis, patch generation, isolated execution, automated verification and approval-based application are not yet implemented.
+
 ### F. Android and Windows
 - One product identity and shared API contracts.
 - Android client and Windows client use the same backend/service contracts.
