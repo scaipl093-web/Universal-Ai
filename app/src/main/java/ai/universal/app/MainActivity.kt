@@ -110,6 +110,7 @@ private fun UniversalAIHome() {
     var showDataConsent by remember { mutableStateOf(false) }
     var pendingQuestion by remember { mutableStateOf<String?>(null) }
     var input by remember { mutableStateOf("") }
+    var historySearch by remember { mutableStateOf("") }
     var voiceStatus by remember { mutableStateOf("माइक्रोफोन बंद है") }
     var ttsReady by remember { mutableStateOf(false) }
     var isSpeaking by remember { mutableStateOf(false) }
@@ -476,11 +477,31 @@ private fun UniversalAIHome() {
             }
             Spacer(Modifier.height(8.dp))
 
+            OutlinedTextField(
+                value = historySearch,
+                onValueChange = { historySearch = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("🔎 बातचीत में खोजें…") },
+                trailingIcon = {
+                    if (historySearch.isNotEmpty()) {
+                        TextButton(onClick = { historySearch = "" }) { Text("हटाएँ") }
+                    }
+                }
+            )
+            val visibleMessages = if (historySearch.isBlank()) messages.toList()
+                else messages.filter { it.text.contains(historySearch.trim(), ignoreCase = true) }
+            Text(
+                if (historySearch.isBlank()) "कुल संदेश: ${messages.size}"
+                else "मिले हुए संदेश: ${visibleMessages.size} / ${messages.size}",
+                style = MaterialTheme.typography.labelSmall
+            )
+
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(messages) { message ->
+                items(visibleMessages) { message ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
