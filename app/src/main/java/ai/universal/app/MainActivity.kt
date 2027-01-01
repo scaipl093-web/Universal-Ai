@@ -466,7 +466,28 @@ private fun UniversalAIHome() {
                             Card(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(proposal.title, style = MaterialTheme.typography.titleSmall)
-                                    Text("स्थिति: ${proposal.status} • Review बाकी", style = MaterialTheme.typography.labelSmall)
+                                    Text("स्थिति: ${ProposalStatus.label(proposal.status)}", style = MaterialTheme.typography.labelSmall)
+                                    if (proposal.status == ProposalStatus.ANALYZED) {
+                                        TextButton(onClick = {
+                                            val index = improvementProposals.indexOfFirst { it.id == proposal.id }
+                                            if (index >= 0) {
+                                                improvementProposals[index] = proposal.withStatus(ProposalStatus.APPROVED_FOR_DEVELOPMENT)
+                                                improvementStore.saveProposals(improvementProposals.toList())
+                                                voiceStatus = "स्थानीय मंजूरी दर्ज हुई — Code Agent अभी कनेक्ट नहीं है"
+                                            }
+                                        }) { Text("डेवलपमेंट के लिए मंजूरी दें") }
+                                        Text("यह केवल स्थानीय मंजूरी है। इससे अभी code change या build अपने-आप शुरू नहीं होगा।", style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    if (proposal.status != ProposalStatus.REJECTED) {
+                                        TextButton(onClick = {
+                                            val index = improvementProposals.indexOfFirst { it.id == proposal.id }
+                                            if (index >= 0) {
+                                                improvementProposals[index] = proposal.withStatus(ProposalStatus.REJECTED)
+                                                improvementStore.saveProposals(improvementProposals.toList())
+                                                voiceStatus = "Improvement Proposal अस्वीकृत किया गया"
+                                            }
+                                        }) { Text("अस्वीकृत करें") }
+                                    }
                                     Text("समस्या: ${proposal.problem}", style = MaterialTheme.typography.bodySmall)
                                     Text("अपेक्षित व्यवहार: ${proposal.expectedBehavior}", style = MaterialTheme.typography.bodySmall)
                                     Text("Scope: ${proposal.scope}", style = MaterialTheme.typography.bodySmall)
