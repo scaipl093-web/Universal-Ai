@@ -51,7 +51,7 @@ UniversalAI should become a dependable personal assistant across Android and Win
 - [ ] Add robust multilingual text handling without silently losing the original utterance.
 
 ### P0 — Implement the Natural-language Software Factory
-- [ ] Add a natural-language request flow that turns the user's description into a reviewable software brief (purpose, platform, features, inputs/outputs, constraints and acceptance criteria), asking only for essential missing details.
+- [x] Add a strict JSON-to-blueprint parser with validation for AI-produced project briefs (parser tests and CI build passed in #95/#96).\n- [x] Add an AI-assisted blueprint service that builds a constrained prompt from a selected starter template and parses/validates the provider response (prompt-construction tests added; CI #97/#98 pending).\n- [ ] Integrate the AI blueprint service into the Android app UI with explicit provider consent and a review/edit step before workspace creation.
 - [x] Add a typed project blueprint and file manifest model with validation for required fields, duplicate paths and unsafe relative paths.
 - [x] Add initial reusable planning templates for Android apps, Windows utilities, web apps and data analyzers.
 - [ ] Expand templates to report automation and dashboards, and turn planning templates into complete source-file templates.
