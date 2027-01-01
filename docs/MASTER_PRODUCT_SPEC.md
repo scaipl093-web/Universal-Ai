@@ -69,6 +69,28 @@ This capability must not imply that UniversalAI can modify ChatGPT itself, acces
 
 **Current status:** Android has an encrypted local suggestion-intake UI only. AI analysis, patch generation, isolated execution, automated verification and approval-based application are not yet implemented.
 
+### H. Natural-language Software Factory
+
+UniversalAI must be able to build useful software from the user's plain-language request, following the same kind of workflow as the earlier Toll Report Analyzer request. The user should not need to know programming languages, frameworks or build commands.
+
+The software factory should:
+1. Understand the problem, intended users, inputs, outputs and workflow from a natural-language description.
+2. Ask only essential clarifying questions and propose a practical first version.
+3. Produce a requirements summary, screen/workflow design, architecture and implementation plan.
+4. Create source code in a new isolated project/workspace by default; never overwrite an existing project without explicit approval.
+5. Implement the application, database/storage, import/export, reports, settings and integrations that are actually required.
+6. Generate automated tests, run static checks and build the requested deliverable (for example Windows EXE/MSIX, Android APK, web app or scripts) where the available environment supports it.
+7. Show a preview, source changes, test results, build logs, known limitations and exact output artifacts.
+8. Ask before accessing user data, installing software, connecting paid services, changing existing files, signing, publishing or deploying.
+9. Preserve source code, project instructions, version history, backups and rollback information.
+10. Support iterative changes by natural language: the user describes a defect or new feature, UniversalAI inspects the project, proposes a patch, tests it and presents the result for approval.
+
+Software creation must be grounded in a verified toolchain and actual execution. If the current device cannot build a target format, UniversalAI should use an authorized remote build service or explain what environment is missing; it must not claim an EXE/APK was built without a real artifact.
+
+Initial templates should cover desktop utilities, Android apps, web apps, data analyzers, Excel/report automation, dashboards and internal business workflows. Prefer free/open-source frameworks where practical and benchmark for the user's hardware.
+
+**Current status:** Product requirement only. The current Android repository does not yet contain a complete Software Factory, isolated build runner or downloadable app-generation workflow.
+
 ### F. Android and Windows
 - One product identity and shared API contracts.
 - Android client and Windows client use the same backend/service contracts.
