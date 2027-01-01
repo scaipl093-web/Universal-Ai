@@ -85,6 +85,24 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 - [ ] Add optional sync with explicit user control.
 - [ ] Add PC-assisted inference only when paired and enabled.
 
+## Natural-language Software Factory — core product capability
+
+The user should be able to describe a software need in ordinary language and have UniversalAI create a reviewable brief, generate source in an isolated workspace, run tests/builds and return verified artifacts. No existing user project may be overwritten without approval.
+
+### Staged implementation
+- [x] Add typed project blueprint and file manifest models.
+- [x] Validate required project fields, duplicate paths and unsafe relative paths.
+- [x] Add initial planning templates for data analyzers, Android apps, Windows utilities and web apps.
+- [ ] Connect natural-language requests to a structured blueprint and essential clarifying questions.
+- [ ] Add complete source templates for report automation and dashboards.
+- [ ] Generate real project files in a new isolated workspace.
+- [ ] Add a safe build/test runner and return logs, artifact links and checksums.
+- [ ] Add user-reviewed diffs, approval gates, cancellation and rollback.
+- [ ] Complete an end-to-end data analyzer project from a natural-language request.
+
+### Current implementation boundary
+Blueprint and starter-template catalogues are planning models inside the Android app. They do not yet create files, call an AI model to fill a blueprint, execute source code or build APK/EXE projects. The actual Software Factory engine remains incomplete.
+
 ## Self-Improvement System — core product capability
 
 The user can describe a limitation in ChatGPT or another AI and explain the outcome they want UniversalAI to achieve. UniversalAI should turn that feedback into a controlled engineering workflow, not silently rewrite itself.
