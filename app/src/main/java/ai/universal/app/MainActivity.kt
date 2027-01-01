@@ -64,7 +64,7 @@ private fun createImprovementProposal(suggestion: String, analysis: String): Imp
                     .any { line.startsWith(it, ignoreCase = true) }) break
             if (line.isNotBlank()) body.add(line)
         }
-        return body.joinToString("\\n").ifBlank { "AI विश्लेषण में अलग से स्पष्ट नहीं किया गया।" }
+        return body.joinToString("\n").ifBlank { "AI विश्लेषण में अलग से स्पष्ट नहीं किया गया।" }
     }
     return ImprovementProposal(
         sourceSuggestion = suggestion,
