@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -374,7 +376,10 @@ private fun UniversalAIHome() {
             onDismissRequest = { showSelfAuditDialog = false },
             title = { Text("UniversalAI Self-Check") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text("यह जाँच डिवाइस पर उपलब्ध configuration और कुछ runtime सुविधाओं को देखती है। यह source-code audit या पूर्ण security test नहीं है।")
                     selfAuditChecks.forEach { check ->
                         Card(modifier = Modifier.fillMaxWidth()) {
