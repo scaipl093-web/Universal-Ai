@@ -23,7 +23,7 @@ Do not attempt to implement every feature at once. Prioritize a reliable foundat
 
 ## Phase 1 — Android MVP
 - [x] Build and install a minimal Android APK (starter shell only; not a usable AI assistant).
-- [ ] Add Hindi/English chat interface.
+- [x] Add Hindi/English chat interface (basic app UI; real AI replies require configured provider).
 - [x] Add encrypted local conversation storage (restart/process-death and recovery tests still required).
 - [ ] Add voice input and text-to-speech.
 - [ ] Add clear offline/online status.
@@ -92,8 +92,8 @@ The user can describe a limitation in ChatGPT or another AI and explain the outc
 ### Staged implementation
 - [x] Add an in-app improvement-suggestion entry point.
 - [x] Encrypt saved suggestions locally with Android Keystore AES-GCM.
-- [ ] Let the configured AI provider classify the limitation and ask for missing acceptance criteria.
-- [ ] Convert an accepted suggestion into a structured improvement proposal: problem, expected behavior, scope, risks, affected modules and test cases.
+- [x] Let the configured AI provider analyze a saved limitation and return problem, desired outcome, approach, clarifying questions, risks and acceptance criteria (requires provider configuration and explicit per-suggestion consent).
+- [ ] Convert an accepted analysis into a separately saved, reviewable improvement proposal: problem, expected behavior, scope, risks, affected modules and test cases.
 - [ ] Generate a patch in an isolated working branch or workspace; never overwrite the user's working files.
 - [ ] Run static checks, unit tests, build and regression tests.
 - [ ] Show a human-readable diff and test report.
@@ -111,7 +111,7 @@ The user can describe a limitation in ChatGPT or another AI and explain the outc
 - If a task cannot be implemented or verified, report the limitation rather than claiming success.
 
 ### Current implementation boundary
-The current Android UI can collect and encrypt suggestions locally. It does not yet send them to an AI for analysis, generate code, run tests on proposed patches, or apply changes. Those remain future milestones.
+The Android app can collect suggestions, encrypt them locally with Android Keystore AES-GCM, request a per-suggestion AI analysis after a separate consent confirmation, and retain/display the analysis encrypted on-device. GitHub Actions Android Debug Build runs #45 and #46 both completed successfully and uploaded Debug APK artifacts. This verifies compilation and artifact upload only; it does not verify installation or runtime behavior on a physical phone. The app still does not create implementation proposals as separate records, generate patches, run tests on proposed patches, or apply changes. Those remain future milestones.
 
 ## Phase 9 — Continuous improvement
 - [ ] Collect opt-in diagnostics without secrets or private content.
@@ -122,12 +122,12 @@ The current Android UI can collect and encrypt suggestions locally. It does not 
 
 ## Current status (2027-01-01)
 
-- GitHub repository contains the Android starter UI and encrypted local conversation storage.
-- GitHub Actions Android Debug Build #12 completed successfully and produced an APK artifact.
+- GitHub repository contains the Android starter UI, encrypted local conversation storage, provider configuration, and the staged self-improvement suggestion/analysis flow.
+- GitHub Actions Android Debug Build #46 completed successfully and produced a Debug APK artifact (artifact verification recorded in the release notes/Actions run).
 - The current Send action stores a user message; it does not call a real model or generate an AI response.
 - Master product, Conversation API and Provider Gateway specifications have been added. These are planning/contracts, not implemented runtime features.
 - The earlier local backend and Windows source still need to be recovered and inspected before rebuilding those components.
-- The next implementation gate is secure provider selection/configuration followed by one real end-to-end conversational response. Do not publish another UI-only APK as a feature release.
+- The next implementation gate is to turn an accepted AI analysis into a separately stored, user-reviewable improvement proposal with scope, risks, acceptance criteria and test cases. Code generation and execution remain disabled until isolated testing and explicit approval gates exist.
 
 ## Release gates
 
