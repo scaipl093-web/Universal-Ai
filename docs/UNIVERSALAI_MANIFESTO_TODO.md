@@ -19,13 +19,13 @@ UniversalAI should become a dependable personal assistant across Android and Win
 
 ## Current verified baseline
 
-- Android debug builds through workflow #76 succeeded.
-- Workflow #75 ran unit tests and produced a debug APK successfully.
-- Workflow #77 (voice-first change, commit `dd058b96ef9bfe2cc89824f62bf421a348b699a0`) failed at Kotlin compilation because the speech-result callback referenced a local function declared later.
-- A follow-up fix was committed as `38daa74325ac6bc1248cc982389d48d7871ac496`: speech callbacks now place recognized text in Compose state, and a `LaunchedEffect` dispatches it through the existing question flow. **The build for this fix must be checked; do not assume it passes.**
-- Automatic spoken replies were added in the same voice feature change. Device TTS behavior has not yet been verified on physical hardware.
-- No physical-device test has been completed.
-- Provider connection remains required for remote AI answers. The app currently does not contain a built-in production AI backend or local LLM.
+- Latest workflow #84 (commit `a8c97d5fcb157f435aad169de1f7622b1ec30a86`) completed successfully: Android unit tests, debug APK build, checksum/metadata generation and artifact upload all passed.
+- Workflow #83 (commit `7b42f01ac86dad4d29856e20e4b646d05229a358`) also completed successfully with the same test/build/artifact steps.
+- Workflow #80 (commit `8fc9c8f837cde18e045d6d419c310d3e0bc2202f`) verified the multilingual voice change; original Hindi/Gujarati/English recognized text is preserved and sent to the configured provider without forced translation.
+- Workflow #77 failed at Kotlin compilation; the callback dispatch fix in #78 passed, and later workflows #80, #83 and #84 also passed.
+- Software Factory requirements are now recorded in the Master Product Spec and Capability Catalogue. **This is specification/documentation only; the actual Software Factory engine, isolated project workspace, code generation, test/build orchestration and downloadable project workflow are not implemented yet.**
+- Latest workflow #84 uploaded a non-expired `UniversalAI-debug-apk` artifact (artifact ID `18413520243`, approximately 38.8 MB). CI success is not a physical-device installation or test.
+- No physical-device test has been completed. Provider connection remains required for remote AI answers; the app does not yet contain a built-in production AI backend or local LLM.
 
 ## Priority TODO
 
@@ -47,6 +47,17 @@ UniversalAI should become a dependable personal assistant across Android and Win
 - [ ] Improve conversation history search, delete/export controls and accessibility.
 - [ ] Add explicit user-selected response language independent of speech-recognition input language.
 - [ ] Add robust multilingual text handling without silently losing the original utterance.
+
+### P0 — Implement the Natural-language Software Factory
+- [ ] Add a natural-language request flow that turns the user's description into a reviewable software brief (purpose, platform, features, inputs/outputs, constraints and acceptance criteria), asking only for essential missing details.
+- [ ] Create a typed project blueprint and file manifest, with reusable starter templates for Android apps, Windows utilities, web apps, data analyzers, Excel/report automation and dashboards.
+- [ ] Generate real source files in a new isolated workspace by default; never overwrite an existing project or user file without explicit approval.
+- [ ] Add a safe build/test runner (prefer a remote isolated CI worker for Android/Windows builds); return actual logs, test results, artifact links, commit/version and checksums.
+- [ ] Add preview/review of generated files and diffs, then require explicit user approval before applying patches, installing dependencies, signing, publishing or deploying.
+- [ ] Support natural-language iteration: change a feature, fix a reported error, rebuild and show what changed.
+- [ ] Add cancellation, time/resource limits, dependency allowlists, secret isolation, workspace cleanup and audit trail; never execute arbitrary generated code inside the Android app.
+- [ ] First end-to-end acceptance project: build a small data-analyzer utility from a plain-language request, with import, filtering, summary and export, then provide its real source and tested build artifact.
+- [ ] Clearly label unsupported targets and failed builds; never claim an APK/EXE exists until the artifact is actually produced and verified.
 
 ### P1 — Secure self-improvement pipeline
 - [ ] Define and implement a remote Code Agent backend API; no GitHub PAT or long-lived credential in the APK.
@@ -73,6 +84,17 @@ UniversalAI should become a dependable personal assistant across Android and Win
 - [ ] Review data-consent copy and local encryption/key lifecycle.
 - [ ] Measure startup time, memory use, battery use and thermal impact on target devices.
 - [ ] Maintain release notes and update this manifesto after each verified milestone.
+
+## Acceptance criteria for Software Factory milestone
+
+A milestone is complete only when all are true:
+- A user can describe a software need in ordinary Hindi/English and receive a structured, editable project brief.
+- UniversalAI generates a real project in an isolated workspace without touching existing user files.
+- The project contains source files and a reproducible build/test configuration.
+- Automated tests/build run and their real results are shown, including failures.
+- A requested APK/EXE/web artifact is produced, downloadable and checksum-verifiable before being called complete.
+- Existing-file edits, dependency installation, signing, publishing and deployment require explicit user approval.
+- The user can request changes in natural language and receive a new reviewed build.
 
 ## Acceptance criteria for voice-first milestone
 
