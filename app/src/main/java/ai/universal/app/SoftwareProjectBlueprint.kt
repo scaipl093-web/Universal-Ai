@@ -71,8 +71,8 @@ internal object SoftwareProjectBlueprintValidator {
             val segments = path.split('/')
             val unsafe = path.isBlank() ||
                 path.startsWith('/') ||
-                path.startsWith('\\\\') ||
-                path.contains('\\\\') ||
+                path.startsWith('\\') ||
+                path.contains('\\') ||
                 path.contains(':') ||
                 segments.any { it.isBlank() || it == "." || it == ".." } ||
                 path.any { it.code < 32 }
