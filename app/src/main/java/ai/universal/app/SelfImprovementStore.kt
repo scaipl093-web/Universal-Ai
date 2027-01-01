@@ -46,6 +46,21 @@ internal class SelfImprovementStore(context: Context) {
         encrypt("analyses", json.toString())
     }
 
+    fun loadProposals(): List<ImprovementProposal> = try {
+        val array = JSONArray(decrypt("proposals") ?: return emptyList())
+        (0 until array.length()).mapNotNull { index ->
+            runCatching { ImprovementProposal.fromJson(array.getJSONObject(index)) }.getOrNull()
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    fun saveProposals(proposals: List<ImprovementProposal>) {
+        val array = JSONArray()
+        proposals.forEach { array.put(it.toJson()) }
+        encrypt("proposals", array.toString())
+    }
+
     private fun encrypt(key: String, value: String) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, secretKey())
