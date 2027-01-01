@@ -106,6 +106,7 @@ private fun UniversalAIHome() {
     var providerModel by remember { mutableStateOf(providerConfig?.model ?: "gpt-4.1-mini") }
     var providerKey by remember { mutableStateOf(providerConfig?.apiKey ?: "") }
     var isSending by remember { mutableStateOf(false) }
+    var failedQuestion by remember { mutableStateOf<String?>(null) }
     var showDataConsent by remember { mutableStateOf(false) }
     var pendingQuestion by remember { mutableStateOf<String?>(null) }
     var input by remember { mutableStateOf("") }
@@ -219,13 +220,13 @@ private fun UniversalAIHome() {
         }
     }
 
-    fun sendQuestion(question: String) {
+    fun sendQuestion(question: String, appendUserMessage: Boolean = true) {
         val config = providerConfig ?: run {
             voiceStatus = "पहले AI Settings में provider configure करें"
             showProviderSettings = true
             return
         }
-        messages.add(ChatMessage(question, true))
+        if (appendUserMessage) messages.add(ChatMessage(question, true))
         scope.launch {
             isSending = true
             voiceStatus = "AI जवाब तैयार कर रहा है…"
@@ -234,9 +235,11 @@ private fun UniversalAIHome() {
                     AiProviderClient.answer(config, messages.toList())
                 }
                 messages.add(ChatMessage(reply, false))
+                failedQuestion = null
                 voiceStatus = "AI जवाब मिल गया"
             } catch (error: Exception) {
-                voiceStatus = error.message ?: "AI सेवा से कनेक्शन नहीं हो पाया"
+                failedQuestion = question
+                voiceStatus = (error.message ?: "AI सेवा से कनेक्शन नहीं हो पाया") + " — Retry कर सकते हैं"
             } finally {
                 isSending = false
             }
@@ -511,6 +514,12 @@ private fun UniversalAIHome() {
                 Button(onClick = { speechLanguage = "en-IN" }) { Text(if (speechLanguage == "en-IN") "✓ English" else "English") }
             }
             Text(voiceStatus, style = MaterialTheme.typography.labelSmall)
+            failedQuestion?.let { failed ->
+                TextButton(
+                    onClick = { sendQuestion(failed, appendUserMessage = false) },
+                    enabled = !isSending
+                ) { Text("↻ पिछला सवाल दोबारा भेजें") }
+            }
             Spacer(Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
