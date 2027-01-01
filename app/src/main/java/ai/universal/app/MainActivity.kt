@@ -59,7 +59,7 @@ private fun createImprovementProposal(suggestion: String, analysis: String): Imp
         if (first.isNotBlank()) body.add(first)
         for (index in start + 1 until lines.size) {
             val line = lines[index].trim()
-            if (line.matches(Regex("^#{1,4}\\\\s+.*")) ||
+            if (line.matches(Regex("^#{1,4}\\s+.*")) ||
                 listOf("Problem", "Desired outcome", "Proposed approach", "Risks", "Acceptance criteria", "Test cases")
                     .any { line.startsWith(it, ignoreCase = true) }) break
             if (line.isNotBlank()) body.add(line)
@@ -68,7 +68,7 @@ private fun createImprovementProposal(suggestion: String, analysis: String): Imp
     }
     return ImprovementProposal(
         sourceSuggestion = suggestion,
-        title = suggestion.replace(Regex("\\\\s+"), " ").take(90),
+        title = suggestion.replace(Regex("\\s+"), " ").take(90),
         problem = section("Problem", "समस्या"),
         expectedBehavior = section("Desired outcome", "Expected behavior", "अपेक्षित परिणाम"),
         scope = section("Proposed approach", "Scope", "प्रस्तावित तरीका"),
