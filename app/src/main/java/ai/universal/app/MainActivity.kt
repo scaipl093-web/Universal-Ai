@@ -100,6 +100,8 @@ private fun UniversalAIHome() {
     var memoryToDelete by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     var showImprovementDialog by remember { mutableStateOf(false) }
+    var showSelfAuditDialog by remember { mutableStateOf(false) }
+    var selfAuditChecks by remember { mutableStateOf<List<SelfAuditCheck>>(emptyList()) }
     var improvementText by remember { mutableStateOf("") }
     var pendingImprovementAnalysis by remember { mutableStateOf<String?>(null) }
     var improvementAnalysis by remember { mutableStateOf("") }
@@ -367,6 +369,31 @@ private fun UniversalAIHome() {
         )
     }
 
+    if (showSelfAuditDialog) {
+        AlertDialog(
+            onDismissRequest = { showSelfAuditDialog = false },
+            title = { Text("UniversalAI Self-Check") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("यह जाँच डिवाइस पर उपलब्ध configuration और कुछ runtime सुविधाओं को देखती है। यह source-code audit या पूर्ण security test नहीं है।")
+                    selfAuditChecks.forEach { check ->
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(check.title, style = MaterialTheme.typography.titleSmall)
+                                Text(check.status, style = MaterialTheme.typography.labelSmall)
+                                Text(check.detail, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    Text("किसी भी जाँच के आधार पर ऐप अपने-आप code या settings नहीं बदलेगा।", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSelfAuditDialog = false }) { Text("बंद करें") }
+            }
+        )
+    }
+
     if (showImprovementDialog) {
         AlertDialog(
             onDismissRequest = { showImprovementDialog = false },
@@ -566,6 +593,10 @@ private fun UniversalAIHome() {
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = {
+                    selfAuditChecks = SelfAudit.run(context, providerConfig, useSavedMemoryInChat)
+                    showSelfAuditDialog = true
+                }) { Text("🔍 Self-Check") }
                 TextButton(onClick = { showMemoryDialog = true }) { Text("🧠 Saved Memory") }
                 TextButton(onClick = {
                     useSavedMemoryInChat = !useSavedMemoryInChat
