@@ -262,7 +262,7 @@ private fun UniversalAIHome() {
         AlertDialog(
             onDismissRequest = { showDataConsent = false; pendingQuestion = null },
             title = { Text("AI Provider को डेटा भेजने की अनुमति") },
-            text = { Text("आपका सवाल और हाल की बातचीत (अधिकतम 20 संदेश) चुने हुए AI Provider को HTTPS के माध्यम से भेजी जाएगी। " + if (useSavedMemoryInChat && userMemories.isNotEmpty()) "आपकी अनुमति से Saved Memory भी AI Provider को भेजी जाएगी। " else "Saved Memory इस अनुरोध में शामिल नहीं होगी। " + "Provider अपनी गोपनीयता नीति के अनुसार डेटा संसाधित कर सकता है। आगे बढ़ने पर ही डेटा भेजा जाएगा।") },
+            text = { Text("आपका सवाल और हाल की बातचीत (अधिकतम 20 संदेश) चुने हुए AI Provider को HTTPS के माध्यम से भेजी जाएगी। " + (if (useSavedMemoryInChat && userMemories.isNotEmpty()) "आपकी अनुमति से Saved Memory भी AI Provider को भेजी जाएगी। " else "Saved Memory इस अनुरोध में शामिल नहीं होगी। ") + "Provider अपनी गोपनीयता नीति के अनुसार डेटा संसाधित कर सकता है। आगे बढ़ने पर ही डेटा भेजा जाएगा।") },
             confirmButton = {
                 TextButton(onClick = {
                     val config = providerConfig
