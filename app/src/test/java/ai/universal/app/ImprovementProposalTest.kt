@@ -48,4 +48,39 @@ class ImprovementProposalTest {
         assertEquals("DRAFT", restored.status)
         assertEquals("Improve offline mode", restored.sourceSuggestion)
     }
+    @Test
+    fun proposalLifecycleAllowsOnlySafeExplicitTransitions() {
+        val draft = ImprovementProposal(
+            sourceSuggestion = "Add a feature",
+            title = "Feature",
+            problem = "Missing",
+            expectedBehavior = "Present",
+            scope = "App",
+            affectedModules = listOf("MainActivity"),
+            risks = "Regression",
+            testCases = "Feature works"
+        )
+        val analyzed = draft.withStatus(ProposalStatus.ANALYZED)
+        assertEquals(ProposalStatus.ANALYZED, analyzed.status)
+        val approved = analyzed.withStatus(ProposalStatus.APPROVED_FOR_DEVELOPMENT)
+        assertEquals(ProposalStatus.APPROVED_FOR_DEVELOPMENT, approved.status)
+        val rejected = draft.withStatus(ProposalStatus.REJECTED)
+        assertEquals(ProposalStatus.REJECTED, rejected.status)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun proposalLifecycleRejectsSkippingAnalysis() {
+        val draft = ImprovementProposal(
+            sourceSuggestion = "Add a feature",
+            title = "Feature",
+            problem = "Missing",
+            expectedBehavior = "Present",
+            scope = "App",
+            affectedModules = emptyList(),
+            risks = "Regression",
+            testCases = "Feature works"
+        )
+        draft.withStatus(ProposalStatus.APPROVED_FOR_DEVELOPMENT)
+    }
+
 }
